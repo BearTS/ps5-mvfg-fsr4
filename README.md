@@ -127,22 +127,21 @@ FSR3 steps line has two more GPU timestamps (pyramid, UI motion). Where an FSR3 
 the two resolves (one a generated frame) ~4.4 ms, the start (sharpening, motion vectors, optical flow, HUD) 0.47 ms,
 the copy 0.19 ms, pyramid 0.10 ms, UI motion 0.09 ms.
 
-<p align="center"><img src="docs/readme/fsr4/fsr4-vs-taa.jpg" alt="GTA VI on a base PS5, same still frame of a house among trees: the game's own TAA 1080p to 1440p on the left, FSR4-SOLIZ LITE 1080p to 1440p on the right, Sharpness off on both" width="100%"></p>
+<p align="center"><img src="docs/readme/fsr4/split-4k-shipped-soliz.jpg" alt="GTA VI on a base PS5, the same still frame of a street corner at a 4K output, split down the middle: the game as shipped (native 1440p, scaled to 4K by the game, 28.5 fps) on the left, FSR4-SOLIZ LITE 1080p to 4K (4.41 ms, 38.2 fps) on the right, Sharpness off on both" width="100%"></p>
 
 | Upscaler (Upscaling > Upscaler) | What it is | Cost on the GPU (base PS5) |
 |---|---|---|
-| ✦ **FSR4-SOLIZ LITE** | A lighter FSR4 model **trained by windystrife** for the base PS5's GPU time and memory: 1080p → 1440p (Quality), 720p → 1440p (Performance), or native AA at 1440p. | ~2.3 ms a frame (1080p → 1440p, F7) |
-| ✦ **FSR 4.1.2** | The full-size FSR4 model, for the sharpest picture when there is GPU time to spare. Built when picked, inside the same memory. | ~4.2 ms a frame (1080p → 1440p, F7) |
+| ✦ **FSR4-SOLIZ LITE** | A lighter FSR4 model **trained by windystrife** for the base PS5's GPU time and memory: 1080p → 1440p (Quality), 720p → 1440p (Performance), native AA at 1440p, or 1440p / 1080p / 720p → 4K. | ~2.3 ms a frame (1080p → 1440p), ~4.4 ms (→ 4K) |
+| ✦ **FSR 4.1.2** | The full-size FSR4 model, for the sharpest picture when there is GPU time to spare. Built when picked, inside the same memory. | ~4.2 ms a frame (1080p → 1440p), ~8.6 ms (→ 4K) |
 
-**Sharper than the game's TAA, foliage most of all.** Same still frame, both 1080p → 1440p, Sharpness off on every shot:
-FSR4-SOLIZ LITE keeps up to **1.31x** the edge detail of GAME TAA in the leaves, about 1.1x over the whole picture, and
-is sharper in 83–88 % of the busy tiles.
+**Sharper than the game's TAA from the same render.** Same still frame at a 4K output (F7c, 13 December 2026),
+Sharpness off on every shot: from 1080p, FSR4-SOLIZ LITE keeps **×1.36** the edge detail of GAME TAA over the whole
+picture and ×1.15 to ×1.48 at ten places on signs, vehicles and a face; FSR 4.1.2 ×1.66. From 1440p it is ×1.22 over
+GAME TAA and 5.8 fps faster. The first column of each picture is the game as shipped (native 1440p).
 
-<p align="center"><img src="docs/readme/fsr4/leaves-detail-1.jpg" alt="Zoomed windows of leaves against the sky, a palm, wires and a yard: GAME TAA, FSR4-SOLIZ LITE (detail x1.31, x1.18, x1.14, x1.08 vs GAME TAA) and FSR 4.1.2, all 1080p to 1440p, Sharpness off" width="100%"></p>
+<p align="center"><img src="docs/readme/fsr4/zoom-4k-1080.jpg" alt="Zoomed windows of a tree against the sky and gravel at a 4K output: the game as shipped (native 1440p, 28 fps), GAME TAA 1080p to 4K (40 fps), FSR4-SOLIZ LITE 1080p to 4K (4.41 ms, 38 fps) and FSR 4.1.2 1080p to 4K (8.59 ms, 33 fps), Sharpness off" width="100%"></p>
 
-<p align="center"><img src="docs/readme/fsr4/leaves-detail-2.jpg" alt="Zoomed windows of leaves on a roof edge, branches against the sky, a deck and a fence: GAME TAA, FSR4-SOLIZ LITE and FSR 4.1.2, all 1080p to 1440p, Sharpness off" width="100%"></p>
-
-<p align="center"><img src="docs/readme/fsr4/zoom-upscalers.jpg" alt="Zoomed crops of signs, wires and a fence: GAME TAA, FSR4-SOLIZ LITE and FSR 4.1.2, all 1080p to 1440p, Sharpness off" width="88%"></p>
+<p align="center"><img src="docs/readme/fsr4/zoom-4k-1440.jpg" alt="The same windows from 1440p to 4K: the game as shipped (28 fps), GAME TAA 1440p to 4K (25 fps), FSR4-SOLIZ LITE 1440p to 4K (4.61 ms, 31 fps) and FSR 4.1.2 1440p to 4K (8.79 ms, 27 fps), Sharpness off" width="100%"></p>
 
 **Grabbed on the console while playing** (a real frame with the menu open, taken by the payload itself): FSR4-SOLIZ LITE
 1080p → 1440p with FSR3 frame generation, 37 real / 52 total fps, Sharpness MED, Color CINEMA, HDR tonemapped to SDR for
