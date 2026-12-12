@@ -26,7 +26,14 @@ p2/run_model_2160.sh MODEL=native OUT=model_native: the same generator commands 
 that script reproduces byte for byte with MODEL=quality), named n_<kernel>.spv / w_n_<name>.bin here. Every other pair
 keeps the quality model.
 
-usage (WSL): python3 make_teacher_chain.py <out dir> [<ps5-fsr4-lite root>] [--keep-alpha] [--native-n]
+--ultra-4u (F7c, 12-13, the owner: "fsr4 720p-2160p" breaks up while moving and settles when still): the 720p -> 4K
+pair P5h_4u (3.0x) runs FSR4's own Ultra Performance model (fsr4_model_v07_i8_ultraperf), the one FSR4 itself picks at
+that ratio, instead of the quality model (made for 1.5x: at 3.0x, with no history to lean on, it leaves one render pixel
+as a block of 3x3). Its 14 kernels and weights come from p2/model_ultraperf/ (p2/run_model_2160.sh MODEL=ultraperf
+OUT=model_ultraperf), named u_<kernel>.spv / w_u_<name>.bin here. The sources differ from the quality model's in their
+numbers only, as the native model's do.
+
+usage (WSL): python3 make_teacher_chain.py <out dir> [<ps5-fsr4-lite root>] [--keep-alpha] [--native-n] [--ultra-4u]
 """
 import hashlib
 import os
@@ -36,7 +43,9 @@ import sys
 
 KEEP_ALPHA = '--keep-alpha' in sys.argv[1:]
 NATIVE_N = '--native-n' in sys.argv[1:]
-MODEL_DIR = {'quality': '', 'native': 'model_native/'}   # each model's kernels and weights, relative to p2/
+ULTRA_4U = '--ultra-4u' in sys.argv[1:]
+MODEL_DIR = {'quality': '', 'native': 'model_native/', 'ultraperf': 'model_ultraperf/'}   # relative to p2/
+PREFIX = {'native': 'n_', 'ultraperf': 'u_'}   # the file names of a model's kernels / weights here
 ARGS = [x for x in sys.argv[1:] if not x.startswith('--')]
 ROOT = ARGS[1] if len(ARGS) > 1 else '/mnt/d/Claude/portable-setup/ps5-fsr4-lite'
 BASE = 'fp16P5h'
@@ -52,7 +61,8 @@ PAIRS = (('P5h_q', 2560, 1440, 1920, 1080, 2.0 / 3.0),
          ('P5h_52', 2560, 1440, 1984, 1116, 2.0 / 3.0),
          # F4g: 1280x720 in (the launch value PERF 720P, or the live Render row's 720P) -> 1440p, 2.0x. As P5h_q
          ('P5h_33', 2560, 1440, 1280, 720, 2.0 / 3.0),
-         # ... and -> 4K, 3.0x (FSR4's own Ultra Performance ratio). As P5h_4 / P5h_4q: all of the 4K grid
+         # ... and -> 4K, 3.0x (FSR4's own Ultra Performance ratio). As P5h_4 / P5h_4q: all of the 4K grid. Up to F7b
+         # the quality model; --ultra-4u: FSR4's own Ultra Performance model, from p2/model_ultraperf/
          ('P5h_4u', 3840, 2160, 1280, 720, 1.0),
          # F4j: the launch render profiles (BALANCED, FAST, PERF 1116P) -> 4K: the live Output row opens at every
          # launch (upscale_live.inc). As P5h_4: all of the 4K grid
@@ -67,7 +77,11 @@ PAIRS = (('P5h_q', 2560, 1440, 1920, 1080, 2.0 / 3.0),
 
 
 def model_of(c):
-    return 'native' if NATIVE_N and c == 'P5h_n' else 'quality'
+    if NATIVE_N and c == 'P5h_n':
+        return 'native'
+    if ULTRA_4U and c == 'P5h_4u':
+        return 'ultraperf'
+    return 'quality'
 
 
 def name_in(path, model):
@@ -75,7 +89,7 @@ def name_in(path, model):
     if model == 'quality':
         return path
     d, b = os.path.split(path)
-    return os.path.join(d, 'w_n_' + b[2:] if b.startswith('w_') else 'n_' + b)
+    return os.path.join(d, 'w_' + PREFIX[model] + b[2:] if b.startswith('w_') else PREFIX[model] + b)
 
 
 def post_keep_alpha(post, out, model='quality', dst=None):
@@ -167,7 +181,8 @@ def main():
             % ','.join(p[0] for p in PAIRS),
             '# FULL: FSR4-Lite FP16 teacher %s (make_ps5_bench.py: %s; FSR4 v07 i8 quality model%s, passes_2160 kernels%s), '
             '%d kernels + %d weight buffers of %d bytes, sha256 %s, from %s/p2'
-            % (BASE, ' / '.join(B.CHAINS[BASE][:5]), ', native AA pair P5h_n: v07 i8 native model' if NATIVE_N else '',
+            % (BASE, ' / '.join(B.CHAINS[BASE][:5]), (', native AA pair P5h_n: v07 i8 native model' if NATIVE_N else '')
+               + (', 720p -> 4K pair P5h_4u: v07 i8 ultraperf model' if ULTRA_4U else ''),
                '; post keeps the output alpha' if KEEP_ALPHA else '', len(kernels), len(weights), wbytes,
                h.hexdigest()[:8], ROOT)]
     open(os.path.join(out, 'jobs.txt'), 'w').write('\n'.join(head + lines) + '\n')

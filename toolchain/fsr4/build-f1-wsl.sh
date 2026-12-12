@@ -58,9 +58,13 @@ if [ "${G6_FSR4_F4:-0}" = 1 ]; then
   [ -f "$RUN14/$F4_STU/jobs.txt" ] || { echo "no F4j chains at $RUN14/$F4_STU (see this script's header)"; exit 1; }
   # F4c: the teacher (FSR4-Lite FP16 fp16P5h, menu "FSR4 FULL"): its kernels and weights from ps5-fsr4-lite/p2, copied to
   # $RUN14/f4t by fsr4/make_teacher_chain.py (made here when it is not there yet; delete the folder to remake it)
-  F4_TEA=${F4_TEA:-f4nt}
+  # F7c (12-13): default f4ut = f4nt + --ultra-4u (the 720p -> 4K pair P5h_4u runs FSR4's own Ultra Performance model
+  # from ps5-fsr4-lite/p2/model_ultraperf, made by p2/run_model_2160.sh MODEL=ultraperf OUT=model_ultraperf); F4_TEA=f4nt
+  # builds F7b's teacher (the quality model at 3.0x)
+  F4_TEA=${F4_TEA:-f4ut}
   [ -f "$RUN14/f4mt/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4mt" --keep-alpha
   [ -f "$RUN14/f4nt/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4nt" --keep-alpha --native-n
+  [ -f "$RUN14/f4ut/jobs.txt" ] || python3 "$F/make_teacher_chain.py" "$RUN14/f4ut" --keep-alpha --native-n --ultra-4u
   [ -f "$RUN14/$F4_TEA/jobs.txt" ] || { echo "no teacher chains at $RUN14/$F4_TEA"; exit 1; }
   for n in f4_exp f4_rcas; do   # F4f: the exposure is one kernel (f4_exp_a + f4_exp_b up to F4e); F4l: RCAS
     glslangValidator -V --target-env vulkan1.1 -o "$T/$n.spv" "$F/$n.comp" > /dev/null

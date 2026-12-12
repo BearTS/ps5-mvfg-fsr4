@@ -196,6 +196,9 @@ def main():
     # F4m native AA (make_teacher_chain.py --native-n): P5h_n runs FSR4's own Native AA model (its kernels are n_*.spv)
     nat = [x for x in jobs[1] if x.startswith("run pre_P5h_n_f0 ")]
     o.append("#define F4_TEACHER_NATIVE_N %d" % (1 if nat and nat[0].split()[3].startswith("spv/n_") else 0))
+    # F7c (make_teacher_chain.py --ultra-4u): P5h_4u (720p -> 4K, 3.0x) runs FSR4's own Ultra Performance model (u_*.spv)
+    ult = [x for x in jobs[1] if x.startswith("run pre_P5h_4u_f0 ")]
+    o.append("#define F4_TEACHER_ULTRA_4U %d" % (1 if ult and ult[0].split()[3].startswith("spv/u_") else 0))
     # ... and a student checkpoint was trained at render scale 1.0 too (make_student_chain.py: "trained scales 1/...", the
     # one checkpoint or the native AA chain's own --native-ckpt)
     sc = [x for part in notes[0].split("trained scales ")[1:] for x in part.split(",")[0].split(";")[0].split("/")]

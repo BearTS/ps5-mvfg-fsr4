@@ -146,7 +146,9 @@ struct f4_variant
 #include "fsr4_f4_data.h"
 static_assert(F4_MAXK <= F4_KMAX, "fsr4_f4_data.h: a chain with more kernels than F4_KMAX");
 /* F4g: the student (FSR4) was trained for 1.333x-2.0x; a chain of it above 2.0x (720p into 4K, 3.0x) or at 1.0x (F4m,
- * native AA) runs, outside that range - the logs and the menu's pairs line say so. FSR4 FULL is FSR4's own model: 3.0x is its Ultra Performance */
+ * native AA) runs, outside that range - the logs and the menu's pairs line say so. FSR4 FULL is FSR4's own model: 3.0x is its Ultra Performance,
+ * and since F7c (make_teacher_chain.py --ultra-4u, gen_f4_h.py F4_TEACHER_ULTRA_4U) FULL runs that model there - up to F7b it
+ * ran the quality model at 3.0x too, which breaks into blocks of 3x3 while the camera moves */
 /* F4m: render = output - FSR4 as native AA (the game's TAA does not upscale there; QUALITY 1440P + Render 1440P) */
 static inline bool f4_native(const f4_variant &V)
 {
@@ -3673,9 +3675,12 @@ static void f4_defer(VkDevice device, VmaAllocator allocator, uint32_t qf)
                                     : " - LEFT OUT while Frame gen runs (F4i); Output 4K brings it back (F4n)")
                          : "",
                 f4_untrained(V) ? " - outside the student's trained range (1.333x-2.0x)" : "",
-                !(f4_native(V) && V.family == 1) ? ""
-                : F4_TEACHER_NATIVE_N            ? " - native AA with FSR4's own Native AA model (v07 i8 native)"
-                                                 : " - native AA with FSR4's QUALITY model (its Native AA model is not embedded)");
+                V.family == 1 && V.oh > 2u * V.lh
+                    ? (F4_TEACHER_ULTRA_4U ? " - 3.0x with FSR4's own Ultra Performance model (v07 i8 ultraperf)"
+                                           : " - 3.0x with FSR4's QUALITY model (its Ultra Performance model is not embedded)")
+                : !(f4_native(V) && V.family == 1) ? ""
+                : F4_TEACHER_NATIVE_N              ? " - native AA with FSR4's own Native AA model (v07 i8 native)"
+                                                   : " - native AA with FSR4's QUALITY model (its Native AA model is not embedded)");
             if (!g_f4.left_out[v])
                 need = one[v] > need ? one[v] : need;
             if (!over)
