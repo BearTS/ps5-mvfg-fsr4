@@ -275,11 +275,14 @@ the repository's latest release, or add its payload manager source:
 
 ## How it works
 
-<p align="center"><img src="docs/readme/how-it-works.png" alt="The game renders 40 real frames a second; frame generation builds two frames between each pair from the game's motion vectors and depth; the TV shows 120 frames a second" width="100%"></p>
+<p align="center"><img src="docs/readme/fsr4/how-it-works-fsr4.png" alt="How this fork works: the game renders 1080p at 40 frames a second; FSR4-SOLIZ LITE (or the full FSR 4.1.2) upscales each frame to 1440p or 4K in place of the game's TAA, then the game adds its post-processing, HUD and menus; FSR3 frame generation (x2, x3 or x4, or MOTION or LSFG) builds frames in between from the motion vectors, depth and optical flow, keeping the HUD from the real frame; the TV shows 120 frames a second" width="100%"></p>
 
 The payload hooks two places in the game: the call that hands each frame to the display, and the upscaler call that
-already receives the frame's **motion vectors and depth**. Each time the game finishes a frame, frame generation runs
-as part of the game's own GPU work and paces the real and generated frames out evenly at 120 Hz (or 60).
+already receives the frame's **motion vectors and depth**. In this fork **FSR4 runs at that upscaler call, in place of
+the game's TAA**: it takes the low-resolution render (1080p, say) with its motion vectors and depth and writes the 1440p
+or 4K frame, and the game then adds its own post-processing, HUD and menus on top as usual. Each time the game finishes
+a frame, frame generation runs as part of the game's own GPU work and paces the real and generated frames out evenly at
+120 Hz (or 60): one generated frame per real one at x2, two at x3, three at x4.
 
 **MOTION** moves both real frames along the game's motion vectors to the in-between moment and uses depth to decide
 what is in front. Background that a moving object uncovers comes from the one real frame that shows it. The HUD,
