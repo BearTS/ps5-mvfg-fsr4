@@ -108,7 +108,7 @@ is the game's own picture at Output 1440P: it renders 1440p with its TAA and sca
 below is one frame with the camera still, captured on a base PS5 with F7c's *Capture comparison*, Sharpness OFF (no
 RCAS) on all of them.
 
-**[Open the full comparison sheet](https://windystrife.github.io/ps5-mvfg-fsr4-compare/)**: every frame of this set in full (lossless, 4K), an A|B split you drag, 1:1 and 2:1 zooms on ten places, and each source's fps and GPU time. The earlier sheet at a **[1440p output](https://windystrife.github.io/ps5-mvfg-fsr4-compare/1440p/)** has the 5-6 December sets: TAA, FSR4-SOLIZ LITE and FSR 4.1.2 from 720p / 1080p / 1440p, RCAS LOW / MED / HIGH, Texture detail OFF against AUTO.
+**[Open the full comparison sheet](https://windystrife.github.io/ps5-mvfg-fsr4-compare/)**: every frame of this set in full (lossless, 4K), an A|B split you drag, 1:1 and 2:1 zooms on ten places, and each source's fps and GPU time.
 
 <p align="center"><img src="docs/readme/fsr4/vs-shipped-4k.jpg" alt="Four 400 by 225 windows at 1:1 of the same 4K frame: a billboard, a road sign, a truck logo and a face. Columns: the game as shipped (native 1440p, 28.5 fps), GAME TAA 1080p to 4K (39.7 fps), FSR4-SOLIZ LITE 1080p to 4K (38.2 fps), FSR 4.1.2 1080p to 4K (32.8 fps)" width="900"></p>
 
