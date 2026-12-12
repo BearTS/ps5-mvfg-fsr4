@@ -211,6 +211,8 @@ static const struct {
     {ST_G_DIAG, "fsr3-noshadowhold", "FSR3: without MOTION's shadow hold (TEST 5S, PR #145; live)"},
     {ST_G_DIAG, "fsr3-nocarrelight", "FSR3: without the re-light around the car (TEST 5S, PR #145; live)"},
     {ST_G_DIAG, "fsr3-nocarroad", "FSR3: without the road-behind-the-car fill and re-lit one-warp bands (PR #145; live)"},
+    {ST_G_DIAG, "fsr3-hw10", "F7a: FSR3's 10-bit resolve reads the game's frame through the hardware's 2_10_10_10 view (pass 25; live)"},
+    {ST_G_DIAG, "uimo-fast", "F7a: FSR3's UI motion sets a tile whose UI mask did not move still at once (same result, less work; live)"},
     {ST_G_DIAG, "nolatedrop", "a pair stuck queued behind the screen is no longer dropped once (F6e, live)"},
     {ST_G_DIAG, "oldcopy", "F6g: the copy into P by mvfg.comp pass 6 again, as before F6g (live; by default fg_copy.comp, 0.51 -> ~0.30 ms)"},
 };
