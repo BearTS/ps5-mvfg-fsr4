@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/social-preview.png" alt="ps5-mvfg: frame generation for PS5 and PS5 Pro, 30 → 60 and 40 → 120 fps, with an in-game menu" width="100%">
+  <img src="docs/readme/fsr4/banner.png" alt="ps5-mvfg-fsr4: FSR4 and frame generation for GTA VI on a base PS5, 1080p to 1440p, 33 to 100 fps with x3; FSR4-SOLIZ LITE, FSR 4.1.2, FSR3 x2 / x3 / x4. The in-game menu of the FSR4 build: Mode 40 to 120, Frame gen ON X3, Multiplier X3, Generator FSR3" width="100%">
 </p>
 
 > **This fork (`fsr4`, by [windystrife](https://github.com/windystrife))** adds **FSR4 upscaling**: **FSR4-SOLIZ LITE**,
@@ -10,10 +10,9 @@
 > the owner's wish - the menu's design and code are Swordpdf's) and everything below, with its contributors' work.
 
 <p align="center"><img src="docs/readme/fsr4/x3-sunset-soliz.jpg" alt="GTA VI grabbed on a base PS5 at sunset: an orange and yellow pickup with a side stripe parked by a road, palm trees and big trees against a pink and orange sky, the sea behind a concrete barrier, the game's minimap bottom left. The payload's stats bar on top reads FRAME 115.6, REAL 39.2, GEN 76.4, GPU 89 %, UPS FSR4-SOLIZ 1080p to 1440p, OUT HDR 10-BIT." width="100%"></p>
-<p align="center"><img src="docs/readme/fsr4/x3-sunset-game.jpg" alt="The same spot under two minutes earlier, with the game's own upscaling: the pickup at sunset under the palms, light through the trees on the right. The stats bar reads FRAME 119.2, REAL 40.4, GEN 78.8, UPS OFF 1080p to 1440p, OUT HDR 10-BIT." width="100%"></p>
-<p align="center"><sub>GTA VI on a base PS5 at sunset with FSR3 x3 frame generation, 1080p → 1440p, HDR. Top: <b>FSR4-SOLIZ LITE</b>,
-39.2 real fps + 76.4 generated = 115.6 on screen. Bottom: the game's own upscaling, 40.4 + 78.8 = 119.2. Generated frames,
-grabbed remotely with the game's minimap and the payload's stats bar as shown.</sub></p>
+<p align="center"><sub>GTA VI on a base PS5 at sunset with <b>FSR4-SOLIZ LITE</b> 1080p → 1440p and FSR3 x3 frame
+generation, HDR: 39.2 real fps + 76.4 generated = 115.6 on screen. A generated frame, grabbed remotely with the game's
+minimap and the payload's stats bar as shown.</sub></p>
 
 <p align="center">
   <a href="https://github.com/Swordpdf/ps5-mvfg/releases/latest"><img src="https://img.shields.io/github/v/release/Swordpdf/ps5-mvfg?style=flat-square&color=ff2fd6&label=release" alt="Latest release"></a>
