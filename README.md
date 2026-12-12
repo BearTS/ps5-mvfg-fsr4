@@ -9,6 +9,8 @@
 > payload, the motion-vector frame generation, the in-game menu (its F4 builds' footer reads "MENU BY WINDYSTRIFE" at
 > the owner's wish - the menu's design and code are Swordpdf's) and everything below, with its contributors' work.
 
+<p align="center"><a href="https://www.paypal.com/donate/?business=tungnt.rec%40gmail.com&no_recurring=0&item_name=ps5-mvfg-fsr4&currency_code=USD"><img src="https://img.shields.io/badge/PayPal-buy%20me%20a%20coffee-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Buy me a coffee with PayPal (tungnt.rec@gmail.com)"></a><br><sub>Like the FSR4 work? Buy windystrife a coffee: PayPal <b>tungnt.rec@gmail.com</b></sub></p>
+
 <p align="center"><img src="docs/readme/fsr4/x3-sunset-soliz.jpg" alt="GTA VI grabbed on a base PS5 at sunset: an orange and yellow pickup with a side stripe parked by a road, palm trees and big trees against a pink and orange sky, the sea behind a concrete barrier, the game's minimap bottom left. The payload's stats bar on top reads FRAME 115.6, REAL 39.2, GEN 76.4, GPU 89 %, UPS FSR4-SOLIZ 1080p to 1440p, OUT HDR 10-BIT." width="100%"></p>
 <p align="center"><sub>GTA VI on a base PS5 at sunset with <b>FSR4-SOLIZ LITE</b> 1080p → 1440p and FSR3 x3 frame
 generation, HDR: 39.2 real fps + 76.4 generated = 115.6 on screen. A generated frame, grabbed remotely with the game's
@@ -481,6 +483,11 @@ This project is built on its contributors' work. Thank you:
   value formats and row packing, ported from its game monitor bar.
 - **Tombons** (Discord): the base PS5 L3 + R3 findings behind the automatic fix there.
 - Everyone testing in the Discord: your logs and captures made every release better.
+
+## Support this fork
+
+The FSR4 networks are trained and tested on windystrife's own machines and console. If they help you, you can
+[buy me a coffee with PayPal](https://www.paypal.com/donate/?business=tungnt.rec%40gmail.com&no_recurring=0&item_name=ps5-mvfg-fsr4&currency_code=USD) (**tungnt.rec@gmail.com**). Thank you!
 
 ## License
 
