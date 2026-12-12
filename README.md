@@ -51,6 +51,23 @@ while it runs). Everything else ps5-mvfg has stays, and was fitted to run with i
 <p align="center"><sub>F7 on a base PS5: FSR4-SOLIZ 1080p → 1440p with FSR3 x3 frame generation, 33.3 real fps + 66.6 generated
 = 99.9 on screen. A generated frame, grabbed remotely with the payload's stats bar as shown.</sub></p>
 
+### New in F7c (13 December 2026)
+
+**FSR4 FULL at 720p → 4K runs FSR4's own Ultra Performance model.** Up to F7b FSR4 FULL ran FSR4's Quality model at
+every resolution pair. Quality is made for about 1.5x; at 720p → 4K (3.0x) it broke into blocks of 3x3 while the camera
+moved and flickered, then settled when it stood still. FSR4 itself switches to its Ultra Performance model at 3.0x, and
+F7c does the same for that pair (Native AA already ran FSR4's Native AA model). Every other pair and every FSR4-SOLIZ
+network is F7b's.
+
+| FSR4 FULL 720p → 4K, against PC FSR 4.1.2 on GTA VI frames | Error | Flicker |
+|---|---|---|
+| F7b (Quality model) | 2.24 | 2.36 |
+| **F7c (Ultra Performance model)** | **0.89** | **0.51** |
+| FSR4-SOLIZ 720p → 4K (unchanged) | 1.00 | 0.55 |
+| FSR 4.1.2 itself | - | 0.59 |
+
+Checked on a base PS5 with F7c: FSR4 FULL 720p → 4K while walking, 36.5 fps, palm leaves, wires and edges whole.
+
 ### New in F7b (13 December 2026)
 
 **FSR4-SOLIZ LITE picks its network by resolution pair.** F7b trained FSR4-SOLIZ again on GTA VI frames, per pair, and
@@ -287,7 +304,7 @@ graphics work; other queues are not counted. No value until a second of frames h
 **Install:**
 
 1. Download the latest **[release](https://github.com/Swordpdf/ps5-mvfg/releases/latest)**. Its notes say which file
-   to send. For FSR4-SOLIZ / FSR 4.1.2 with x3 / x4 frame generation, take `ps5-fg-f7b.elf` (F7b) from
+   to send. For FSR4-SOLIZ / FSR 4.1.2 with x3 / x4 frame generation, take `ps5-fg-f7c.elf` (F7c) from
    **[this fork's releases](https://github.com/windystrife/ps5-mvfg-fsr4/releases)** instead.
 2. Close the game, then send the `.elf` to port 9021. It stays in the background and catches every launch until the
    console restarts.
