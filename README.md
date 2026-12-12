@@ -42,6 +42,7 @@ under the GPL-3.0.
 | ⚙ **Game patches built in** | Frame rate and 120 Hz output, motion blur, vignette, dark screen edges, depth of field and lens flares off (on by default), lighter shadows on a base PS5 (more GPU time for frame generation), skip intro logos, the story-mode seasons or dynamic weather, field of view and the close-game fix, plus your own PS Patch System XML patches. No PS Patch System needed. |
 | ★ **One file, any firmware** | One ELF for PS5 and PS5 Pro. A resident auto-launcher arms every launch, and a firmware without its own row runs the generic recipe. |
 | ▤ **Stats overlay** | Real and total fps, CPU and GPU temperature, CPU use, GPU clock, fan and APU power. |
+| ≋ **Fan control in the payload** | **Tuning → Fan**: the temperature the fan spins up at, `AUTO` (the console's own 77 °C) or 70 / 65 / 60 / 55 / 50 °C. No other tool needed. |
 
 ## FSR4 in this fork
 
@@ -151,9 +152,10 @@ this page.
 
 **1440p and 4K output, about 30 fps, a louder fan.** FSR4 runs at both **Output 1440P** and **Output 4K**. At either
 one the game itself makes about 30 fps on a base PS5 (33–39 real fps measured; frame generation lifts that to 52–69
-shown), and the GPU works flat out. **Turn the fan up** before long sessions: with
-[OnionHEN Mod](#recommended-onionhen-mod), *Toolbox → System & Hardware → Fan control → Enable manual fan threshold*,
-then lower *Adjust fan threshold* so the fan ramps up sooner.
+shown), and the GPU works flat out. **Turn the fan up** before long sessions, right in this payload's menu:
+**Tuning → Fan**, then pick a lower temperature (65 °C is a good start; 50 °C is the coolest and loudest). The pick is
+kept for the next launch, and `AUTO` gives the console its own curve back. ([OnionHEN Mod](#recommended-onionhen-mod)'s
+*Toolbox → System & Hardware → Fan control* does the same; use one of the two, not both.)
 
 **More from the console**, grabbed the same way while playing (FSR4-SOLIZ LITE 1080p → 1440p, FSR3 frame generation,
 Color CINEMA, HDR tonemapped to SDR). With the menu open and the stats bar on top - the bar is
@@ -266,7 +268,8 @@ Run this fork with **[OnionHEN Mod](https://github.com/windystrife/onionhen-mod)
 built on upstream v1.0.0-beta3). Its in-game overlay (*Toolbox → Monitoring & Display → Overlay style*: Compact,
 Detailed or FPS only) reads this payload's status file in GTA VI and shows **FG, UPSCALE, FRAME TOTAL / REAL / GEN,
 OUTPUT, GPU TIME and PRIMS** next to its own DRAWS, frame pacing (1 % / 0.1 % lows, P99, stutters), temperatures, fan
-duty and APU power. Its Toolbox also holds the **fan threshold** that FSR4 at 1440p / 4K wants turned down. Get it from
+duty and APU power. Its Toolbox also has a fan threshold (this payload's own **Tuning → Fan** row does the same; use
+one of them). Get it from
 the repository's latest release, or add its payload manager source:
 `https://raw.githubusercontent.com/windystrife/onionhen-mod/main/pldmgr/payloads.json`.
 
