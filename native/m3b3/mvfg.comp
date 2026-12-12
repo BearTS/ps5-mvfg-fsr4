@@ -95,7 +95,8 @@ layout(push_constant) uniform PC
                    //   mean, bit 19 = no fill_fix, bit 20 = no r17 temporal check (the resolve); exit band (the resolve):
                    //   bit 21 = no carry (TEST 5O), 22 = its tint, 24 = no edge tolerance for B (5Q2), 25 = no seam
                    //   feather / brightness match (5Q3/5Q5), 26 = no brightness match alone (5Q5); 23 = hold always
-                   //   (5V), 27 = nominimapring (#229), 28 = nearhudskip (5Y: the corner skipped with the exact masks too)
+                   //   (5V), 27 = nominimapring (#229), 28 = nearhudskip (5Y: the corner skipped with the exact masks too);
+                   //   PASS 13 (F7a): bit 29 = UI motion's early-out where B's mask is A's unmoved (uimo-fast)
     uint stale;  // snap: bit 0 = the game sent no new motion lately (a menu: its upscaler does not run) -> tag STALE;
                  //       bit 1 = this frame starts a camera cut (the game reset its upscaler's history) -> tag CUT
     uint rw;     // the render size of the slot this pass reads (pass 0: the one it writes), at most RW x RH;
@@ -2854,6 +2855,8 @@ layout(std430, set = 0, binding = 0) buffer Masks { uint w[]; } masks;
  * cut mark, which then fails the check (held) */
 layout(set = 0, binding = 1) uniform texture2D dm;
 #define UIMO_CELL (3840 / UIMO_DMW) /* 4K px a cell of the field: 3, or 4 beside FSR4 */
+/* F7a: hud_mask bit 29 - a tile whose B mask is A's unmoved is STILL at once (main below; /data/ps5-fg-uimo-fast) */
+const uint UIMO_FAST = 0x20000000u;
 #else
 layout(std430, set = 0, binding = 1) readonly buffer Snap { uvec2 px[]; } snap;
 #endif
@@ -3096,8 +3099,34 @@ void main()
             core += uint(bitCount(mword(bB, o.y + y, int(g.x))));
         if (core >= 8u)
         {
+#if PASS == 13
+            const uint mis0 = misfit(bB, bA, o, vec2(0.0));
+            /* F7a (NGHIEN-CUU-FSR3-OPT.md #2; hud_mask bit 29, /data/ps5-fg-uimo-fast): B's mask over the window is A's
+             * unmoved. No candidate can beat zero's count then (best moves on a strict < only, and nothing is below
+             * 0), so below the tile ends STILL with best_d 0 whatever it tries - the six candidates' scans, the far
+             * points, element_motion and the local search (~21k serial loads) are left out. The counters as there:
+             * tried = a candidate at least 1 px long (consider(); the search runs only when one was), fixed_hud the
+             * same boxes */
+            if ((pc.hud_mask & UIMO_FAST) != 0u && mis0 == 0u)
+            {
+                bool tried = !(length(had_d) < 1.0);
+                for (int k = 1; k <= 5; ++k)
+                    tried = tried || !(length(world_d(o, k)) < 1.0);
+                const bool fixed_hud = (o.x + 32 > 1320 && o.x < 2520 && o.y < 170) || (o.x < 720 && o.y + 32 > 1720);
+                atomicAdd(tags.tag[UIMO_TAG + 3u], 1u);
+                if (!tried && !fixed_hud) /* the world under it moved < 1 px: held */
+                    atomicAdd(tags.tag[UIMO_TAG + 5u], 1u);
+                masks.w[TM_OFF + 2u * T] = packHalf2x16(vec2(0.0));
+                masks.w[TM_OFF + 2u * T + 1u] = TS_STILL;
+                if (T == 0u)
+                    tags.tag[UIMO_TAG] = pc.seq;
+                return;
+            }
+            const uint pop = window_pop(bB, o);
+#else
             const uint pop = window_pop(bB, o);
             const uint mis0 = misfit(bB, bA, o, vec2(0.0));
+#endif
             uint best = mis0, near_m = 0xffffffffu;
             vec2 near_d = vec2(0.0);
             bool tried = false;

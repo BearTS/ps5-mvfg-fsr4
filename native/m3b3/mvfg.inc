@@ -338,7 +338,11 @@ enum
      * Taken in the shown FSR3 blocks, one in four (fsr4_f4s.inc) */
     F4S_MARK_A = 2,
     F4S_MARK_B = 3,
-    F4S_MARK_C = 4
+    F4S_MARK_C = 4,
+    /* F7a (NGHIEN-CUU-FSR3-OPT.md, instrumentation 1): two more in the same blocks (slots 7, 8; the line reads 0, A, D,
+     * E, RES, B, C, COPY, end) - FSR3: D after groups 6..13 (pyramid up + OF), E after UI motion's PASS 13 */
+    F4S_MARK_D = 5,
+    F4S_MARK_E = 6
 };
 #if G6_FSR4_F4
 static void f4s_mark(VkCommandBuffer cmd, int which, bool active);

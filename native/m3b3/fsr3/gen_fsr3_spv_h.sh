@@ -26,6 +26,9 @@ trap 'exit 143' TERM
 # Pass 17 = fi_mv_prep.comp (-DFROM_SNAP=1: motion + depth from MOTION's early snapshot, with PSSR)
 # Passes 18..24 (F5d, THIET-KE-F5D-X4.md S4) = passes 8..13 and 17 again with -DFSR3_X4=1: a block with three generated
 # frames (the x4 store, fsr3.inc FSR3_P_*_X4). Passes 0..17 compile from the same preprocessed source as before them.
+# Pass 25 (F7a, NGHIEN-CUU-FSR3-OPT.md #1 stage 1) = fi_resolve.comp with -DHW_HDR=0 -DB_HW10=1: pass 16 with B read
+# through the hardware's 2_10_10_10_UNORM view (beside FSR4, /data/ps5-fg-fsr3-hw10). Passes 15 / 16 compile from the
+# same preprocessed source as before it (with B_HW10=0 fi_resolve.comp's B helpers expand to the calls they replaced).
 PASSES=(
   of_luma.comp
   of_downsample.comp
@@ -52,6 +55,7 @@ PASSES=(
   fi_mv_scatter_keys.comp
   fi_mv_scatter_write.comp
   fi_mv_prep.comp
+  fi_resolve.comp
 )
 
 # the field / ring sizes go to every pass (the optical-flow passes do not read them); at the defaults the SPIR-V is
@@ -67,6 +71,7 @@ for i in "${!PASSES[@]}"; do
   if [ "$i" = 17 ]; then extra=(-DFROM_SNAP=1); fi
   if [ "$i" -ge 18 ]; then extra=(-DFSR3_X4=1); fi
   if [ "$i" = 24 ]; then extra=(-DFSR3_X4=1 -DFROM_SNAP=1); fi
+  if [ "$i" = 25 ]; then extra=(-DHW_HDR=0 -DB_HW10=1); fi
   glslangValidator -V --target-env vulkan1.1 "${sizes[@]}" "${extra[@]}" -o "$out.raw" "$src" > "$log" || { cat "$log"; exit 1; }
   spirv-opt -Os --strip-debug --target-env=vulkan1.1 "$out.raw" -o "$out"
   spirv-val --target-env vulkan1.1 "$out"
@@ -110,8 +115,10 @@ with out_path.open("w") as f:
         w = struct.unpack("<%dI" % (len(b) // 4), b)
         sizes.append(len(w))
         tag = " (HW_HDR=1)" if i == 15 else (" (HW_HDR=0)" if i == 16 else "")
-        if i >= 18:
+        if 18 <= i <= 24:
             tag = " (FSR3_X4=1, FROM_SNAP=1)" if i == 24 else " (FSR3_X4=1)"
+        if i == 25:
+            tag = " (HW_HDR=0, B_HW10=1)"
         f.write(f"/* pass {i}: {name}{tag} ({len(w)} words) */\n")
         f.write(f"static const uint32_t g_fsr3_spv{i}[] = {{\n")
         for j in range(0, len(w), 8):

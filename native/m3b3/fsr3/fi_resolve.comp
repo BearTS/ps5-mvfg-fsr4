@@ -4,11 +4,20 @@
 //   - HW_HDR=1 (SDR + PS5 HW 2_10_10_10_UNORM format 50): pure 1-instruction hardware textureLod + imageStore
 //     with ZERO software unpack dead code and 100% hardware-tiled 2D texture reads (zero linear SSBO gathers!).
 //   - HW_HDR=0 (software 2:10:10:10 fallback): only used if HW raw-view path is unavailable.
+// F7a: a third time as pass 25 (HW_HDR=0 B_HW10=1, NGHIEN-CUU-FSR3-OPT.md #1 stage 1; beside FSR4, /data/ps5-fg-fsr3-hw10):
+// pass 16 with B read through the hardware's 2_10_10_10_UNORM view (decode_b below). A stays 8_8_8_8 with the software
+// decode, every store keeps the software encode.
 #extension GL_EXT_samplerless_texture_functions : require
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 
 #ifndef HW_HDR
 #define HW_HDR 1
+#endif
+#ifndef B_HW10
+#define B_HW10 0
+#endif
+#if B_HW10 && HW_HDR
+#error "B_HW10 is pass 16's software HDR resolve with B decoded by the hardware: HW_HDR=0 only"
 #endif
 
 /* the vector field (F4s): the same block as fi_mv_prep.comp's - keep the four equal. Field texels in this pass: the
@@ -102,7 +111,13 @@ uint uimo_tile(ivec2 q)
 bool uimo_moving(uint tile) { return tile != UIMO_NONE && masks.w[UIMO_TM + 2u * tile + 1u] == UIMO_MOVING; }
 
 uint slot_of(uint frame) { return frame % 3u; }
+#if B_HW10
+/* pass 25 runs on 10-bit buffers only (fsr3.inc picks it in place of pass 16): the 8-bit branches are left out, and with
+ * them the only reads of B through ui_px / ui_at / ui_opaque_at / like_near, which take the sampler as a parameter */
+bool is_10bit() { return true; }
+#else
 bool is_10bit() { return (pc.flags & 128u) != 0u; }
+#endif
 float to_z(float nearness) { return exp2(clamp(MAX_EZ - nearness, 0.0, 16.65)) - 1.0; }
 float max3(vec3 v) { return max(v.r, max(v.g, v.b)); }
 
@@ -147,6 +162,30 @@ vec4 fetch_col(sampler2D s, ivec2 p, ivec2 hi)
     return decode_px(texelFetch(s, clamp(p, ivec2(0), hi), 0));
 }
 
+/* B (binding 1, the game's frame) - every read of it goes through these three. Passes 15 / 16: the same calls as A's. */
+#if B_HW10
+/* pass 25: B through the 2_10_10_10_UNORM view (format word 50, fsr3.inc fsr3_b10_window): the texture unit decodes the
+ * words. Scaled to decode_px's units - n x 0.25 (0..255.75), alpha 0..3 - so every threshold here sees what it sees in
+ * pass 16. A raw copy of B (the holds, the early-outs) is B decoded and encoded again: the same word (|error| << 0.5) */
+const vec4 B_SCALE = vec4(255.75, 255.75, 255.75, 3.0);
+vec4 decode_b(vec4 h) { return h * B_SCALE; }
+vec4 fetch_colB(ivec2 p, ivec2 hi) { return decode_b(texelFetch(frameB, clamp(p, ivec2(0), hi), 0)); }
+/* the hardware's bilinear tap, as pass 15's sample_col (the same texel centres and edge clamp as the software one) */
+vec4 sample_colB(vec2 q, vec2 invFsz, ivec2 hi)
+{
+    return decode_b(textureLod(frameB, clamp(q * invFsz, vec2(0.0001), vec2(0.9999)), 0.0));
+}
+vec4 rawB(ivec2 p)
+{
+    const vec4 b = decode_b(texelFetch(frameB, p, 0));
+    return encode_px(b.rgb, b.a);
+}
+#else
+#define fetch_colB(p, hi) fetch_col(frameB, p, hi)
+#define sample_colB(q, invFsz, hi) sample_col(frameB, q, invFsz, hi)
+#define rawB(p) texelFetch(frameB, p, 0)
+#endif
+
 /* TEST 5S (from Aznracer's PR #145; car_road() / car_relight() below): the car's own shadow on the road with one warp -
  * that warp's road (it moves with the road's motion) at the real frames' brightness here (the shadow stays where the
  * car is). Instead of the real frames here, whose road stood still inside the shadow: a road joint torn at its edge, the
@@ -161,7 +200,7 @@ float lit_still(ivec2 o, ivec2 hiPx)
         ivec2 d = ivec2(k == 1 ? 10 : (k == 2 ? -10 : 0), k == 3 ? 10 : (k == 4 ? -10 : 0));
         ivec2 q = clamp(o + d, ivec2(0), hiPx);
         la += dot(fetch_col(frameA, q, hiPx).rgb, vec3(0.299, 0.587, 0.114));
-        lb += dot(fetch_col(frameB, q, hiPx).rgb, vec3(0.299, 0.587, 0.114));
+        lb += dot(fetch_colB(q, hiPx).rgb, vec3(0.299, 0.587, 0.114));
     }
     return 1.0 - smoothstep(0.06, 0.14, abs(la - lb) / (max(la, lb) + 40.0));
 }
@@ -177,8 +216,8 @@ vec3 shade_mix(vec3 base, ivec2 o, vec3 u0, float t, float wB, vec2 qA, vec2 qB,
         vec2 d = k < 4 ? vec2(k == 0 ? 6.0 : (k == 1 ? -6.0 : 0.0), k == 2 ? 6.0 : (k == 3 ? -6.0 : 0.0))
                        : vec2((k & 1) == 0 ? 4.0 : -4.0, k < 6 ? 4.0 : -4.0);
         ivec2 q = clamp(o + ivec2(d), ivec2(0), hiPx);
-        lu += dot(mix(fetch_col(frameA, q, hiPx).rgb, fetch_col(frameB, q, hiPx).rgb, t), vec3(0.299, 0.587, 0.114));
-        lw += dot(mix(sample_col(frameA, qA + d, invFsz, hiPx).rgb, sample_col(frameB, qB + d, invFsz, hiPx).rgb, wB),
+        lu += dot(mix(fetch_col(frameA, q, hiPx).rgb, fetch_colB(q, hiPx).rgb, t), vec3(0.299, 0.587, 0.114));
+        lw += dot(mix(sample_col(frameA, qA + d, invFsz, hiPx).rgb, sample_colB(qB + d, invFsz, hiPx).rgb, wB),
                   vec3(0.299, 0.587, 0.114));
     }
     return base * clamp((lu + 10.0) / (lw + 10.0), 0.25, 3.0);
@@ -189,7 +228,7 @@ vec3 shade_mix(vec3 base, ivec2 o, vec3 u0, float t, float wB, vec2 qA, vec2 qB,
 bool still_edge_2d(ivec2 q, ivec2 hi)
 {
     q = clamp(q, ivec2(0), hi);
-    vec3 b0 = fetch_col(frameB, q, hi).rgb;
+    vec3 b0 = fetch_colB(q, hi).rgb;
     if (max3(abs(fetch_col(frameA, q, hi).rgb - b0)) >= 3.5)
         return false;
 
@@ -198,7 +237,7 @@ bool still_edge_2d(ivec2 q, ivec2 hi)
     {
         int dx = (k == 0) ? 4 : ((k == 1) ? -4 : ((k == 2) ? 10 : -10));
         ivec2 p = clamp(q + ivec2(dx, 0), ivec2(0), hi);
-        vec3 b = fetch_col(frameB, p, hi).rgb;
+        vec3 b = fetch_colB(p, hi).rgb;
         if (max3(abs(fetch_col(frameA, p, hi).rgb - b)) < 3.5)
         {
             loX = min(loX, b);
@@ -213,7 +252,7 @@ bool still_edge_2d(ivec2 q, ivec2 hi)
     {
         int dy = (k == 0) ? 4 : ((k == 1) ? -4 : ((k == 2) ? 10 : -10));
         ivec2 p = clamp(q + ivec2(0, dy), ivec2(0), hi);
-        vec3 b = fetch_col(frameB, p, hi).rgb;
+        vec3 b = fetch_colB(p, hi).rgb;
         if (max3(abs(fetch_col(frameA, p, hi).rgb - b)) < 3.5)
         {
             loY = min(loY, b);
@@ -288,7 +327,7 @@ bool element_up(uint e, bool fresh)
 /* a HUD pixel stays put while the world moves: the same in A and B at q */
 bool still_at(ivec2 q, ivec2 hi, float thr)
 {
-    return max3(abs(fetch_col(frameA, q, hi).rgb - fetch_col(frameB, q, hi).rgb)) < thr;
+    return max3(abs(fetch_col(frameA, q, hi).rgb - fetch_colB(q, hi).rgb)) < thr;
 }
 
 bool on_compass(ivec2 q, bool compass_up)
@@ -428,7 +467,7 @@ vec3 local_mean2(vec2 qa, vec2 qb, float wA, float wB, vec2 invFsz, ivec2 hi)
         if (wA > 0.0)
             acc += wA * sample_col(frameA, qa + d, invFsz, hi).rgb;
         if (wB > 0.0)
-            acc += wB * sample_col(frameB, qb + d, invFsz, hi).rgb;
+            acc += wB * sample_colB(qb + d, invFsz, hi).rgb;
     }
     return acc * (1.0 / 9.0);
 }
@@ -505,7 +544,7 @@ void main()
     if (passthrough)
     {
         bool useB = copyOrFirst || (tCur != pc.seq) || (pc.t >= 0.5);
-        imageStore(outImg, o, useB ? texelFetch(frameB, o, 0) : texelFetch(frameA, o, 0));
+        imageStore(outImg, o, useB ? rawB(o) : texelFetch(frameA, o, 0));
         return;
     }
 
@@ -552,7 +591,7 @@ void main()
      * game's rate (a tester's video at speed, 2026-12-06) */
     if (map_up && on_minimap(c, 0.0))
     {
-        vec4 hold = t < 0.5 ? texelFetch(frameA, o, 0) : texelFetch(frameB, o, 0);
+        vec4 hold = t < 0.5 ? texelFetch(frameA, o, 0) : rawB(o);
         imageStore(outImg, o, dbg_on() ? dbg_px(hold, 1) : hold);
         return;
     }
@@ -563,9 +602,14 @@ void main()
     if (mvCorruptCur)
     {
         vec4 rawA0 = texelFetch(frameA, o, 0);
+#if B_HW10
+        vec4 pxA0  = decode_px(rawA0);
+        vec4 pxB0  = decode_b(texelFetch(frameB, o, 0));
+#else
         vec4 rawB0 = texelFetch(frameB, o, 0);
         vec4 pxA0  = decode_px(rawA0);
         vec4 pxB0  = decode_px(rawB0);
+#endif
         vec3 near0 = (t < 0.5) ? pxA0.rgb : pxB0.rgb;
         float du   = max3(abs(pxA0.rgb - pxB0.rgb));
         vec3 outRgb = near0;
@@ -606,7 +650,7 @@ void main()
                 float bThr = is_10bit() ? 9.0 : 14.0;
                 float sThr = is_10bit() ? 22.0 : 32.0;
                 vec3 cA = (vA && sameZ) ? sample_col(frameA, qAof, invFsz, hiPx).rgb : near0;
-                vec3 cB = (vB && sameZ) ? sample_col(frameB, qBof, invFsz, hiPx).rgb : near0;
+                vec3 cB = (vB && sameZ) ? sample_colB(qBof, invFsz, hiPx).rgb : near0;
                 if (vA && vB && sameZ)
                 {
                     float dw = max3(abs(cA - cB));
@@ -637,9 +681,15 @@ void main()
     float m2 = dot(mGame, mGame);
 
     vec4 rawA0 = texelFetch(frameA, o, 0);
+#if B_HW10
+    vec4 pxA0 = decode_px(rawA0);
+    vec4 pxB0 = decode_b(texelFetch(frameB, o, 0));
+    vec4 rawB0 = encode_px(pxB0.rgb, pxB0.a); /* B's word, for the still copy below */
+#else
     vec4 rawB0 = texelFetch(frameB, o, 0);
     vec4 pxA0 = decode_px(rawA0);
     vec4 pxB0 = decode_px(rawB0);
+#endif
     float du = max3(abs(pxA0.rgb - pxB0.rgb));
 
     // Only early-out when motion itself is genuinely near-zero or non-finite.
@@ -999,7 +1049,7 @@ void main()
     }
 
     vec3 cA = sample_col(frameA, qA, invFsz, hiPx).rgb;
-    vec3 cB = sample_col(frameB, qB, invFsz, hiPx).rgb;
+    vec3 cB = sample_colB(qB, invFsz, hiPx).rgb;
     float dw = max3(abs(cA - cB));
     vec3 u0 = mix(pxA0.rgb, pxB0.rgb, t);
     vec3 near0 = (t < 0.5) ? pxA0.rgb : pxB0.rgb;
@@ -1022,7 +1072,7 @@ void main()
         if (!sA && !sB && inA && inB)
         {
             vec4 tA = vec4(cA, fetch_col(frameA, ivec2(qA), hiPx).a);
-            vec4 tB = vec4(cB, fetch_col(frameB, ivec2(qB), hiPx).a);
+            vec4 tB = vec4(cB, fetch_colB(ivec2(qB), hiPx).a);
             if (differ || abs(tA.a - tB.a) > 10.0)
             {
                 sA = !like_near(frameB, tA, ivec2(qB), hiPx, 24.0);
@@ -1199,7 +1249,7 @@ void main()
                         if (!ofHud && (pureSkyOF || contSurfOF))
                         {
                             vec3 cAof = sample_col(frameA, qAof, invFsz, hiPx).rgb;
-                            vec3 cBof = sample_col(frameB, qBof, invFsz, hiPx).rgb;
+                            vec3 cBof = sample_colB(qBof, invFsz, hiPx).rgb;
                             float ofDiff = max3(abs(cAof - cBof));
                             if (ofDiff < ofMaxDiff && ofDiff < dw * 0.30)
                             {
@@ -1339,7 +1389,7 @@ void main()
                 if (length(texelFetch(dmCurr, to_m720(pb, hiM), 0).xy - seamM) > 0.25 * lm + 6.0 ||
                     length(texelFetch(dmPrev, to_m720(pa, hiM), 0).xy - seamA0) > 0.35 * la0 + 8.0)
                     continue;
-                const vec3 a = sample_col(frameA, pa, invFsz, hiPx).rgb, b = sample_col(frameB, pb, invFsz, hiPx).rgb;
+                const vec3 a = sample_col(frameA, pa, invFsz, hiPx).rgb, b = sample_colB(pb, invFsz, hiPx).rgb;
                 const float k = clamp((max3(abs(a - b)) - blendThr) * (1.0 / (snapThr - blendThr)), 0.0, 1.0);
                 acc += mix(t, (t < 0.5) ? 0.0 : 1.0, k) * (b - a);
                 n += 1.0;
@@ -1350,7 +1400,7 @@ void main()
         const vec2 off = max(-qB, qB - (fsz - 1.0)); /* how far B's sample is past the edge, per axis */
         const float w = 0.5 * clamp(1.0 - max(max(off.x, off.y), 0.0) / 12.0, 0.0, 1.0);
         if (w > 0.0)
-            outRgb = mix(outRgb, sample_col(frameB, clamp(qB, vec2(0.5), fsz - 0.5), invFsz, hiPx).rgb, w);
+            outRgb = mix(outRgb, sample_colB(clamp(qB, vec2(0.5), fsz - 0.5), invFsz, hiPx).rgb, w);
     }
     /* TEST 5S (PR #145; F4y Y5): screen-still text (subtitles) where a warp was drawn - held. Bit 15 (on unless
      * /data/ps5-fg-fsr3-nostilltext); one call site: inlined, six made the shader half again as big */
@@ -1389,9 +1439,9 @@ void main()
                 else
                 {
                     vec2 qo = (t < 0.5) ? c - mGame : c + mGame;
-                    vec3 other0 = (t < 0.5) ? sample_col(frameB, qo, invFsz, hiPx).rgb
+                    vec3 other0 = (t < 0.5) ? sample_colB(qo, invFsz, hiPx).rgb
                                             : sample_col(frameA, qo, invFsz, hiPx).rgb;
-                    float otherA = (t < 0.5) ? fetch_col(frameB, ivec2(qo), hiPx).a : fetch_col(frameA, ivec2(qo), hiPx).a;
+                    float otherA = (t < 0.5) ? fetch_colB(ivec2(qo), hiPx).a : fetch_col(frameA, ivec2(qo), hiPx).a;
                     bool otherColour = max3(abs(near0 - other0)) > 24.0;
                     /* opaque by its alpha - unless the world's motion explains it (a blown-out sky is 255 too) */
                     if (n0.a >= 200.0)
@@ -1406,7 +1456,7 @@ void main()
         }
         else if (on_compass(o, compass_up) || in_up_box(o, money_up, bars_up, popup_up, phone_up, notif_up))
         {
-            vec3 other0 = (t < 0.5) ? sample_col(frameB, c - mGame, invFsz, hiPx).rgb
+            vec3 other0 = (t < 0.5) ? sample_colB(c - mGame, invFsz, hiPx).rgb
                                     : sample_col(frameA, c + mGame, invFsz, hiPx).rgb;
             /* 2026-12-01: held only if it is still (here or 2 px beside: outlines) AND the world's motion does not
              * explain it (the other frame shows something else where the motion says it came from) or the two warped
@@ -1427,7 +1477,7 @@ void main()
         }
         else if (map_up && on_minimap(c, 34.0))
         {
-            vec3 other0 = (t < 0.5) ? sample_col(frameB, c - mGame, invFsz, hiPx).rgb
+            vec3 other0 = (t < 0.5) ? sample_colB(c - mGame, invFsz, hiPx).rgb
                                     : sample_col(frameA, c + mGame, invFsz, hiPx).rgb;
             if (dw > mapFringe || max3(abs(near0 - other0)) > mapFringe)
                 outRgb = near0, dbg = 13;
@@ -1470,7 +1520,7 @@ void main()
                 if (t < 0.5 ? uim(pc.seq - 1u, ivec2(floor(pA))) : uim(pc.seq, iB))
                 {
                     drawn = true;
-                    drawnRgb = t < 0.5 ? sample_col(frameA, pA, invFsz, hiPx).rgb : sample_col(frameB, pB, invFsz, hiPx).rgb;
+                    drawnRgb = t < 0.5 ? sample_col(frameA, pA, invFsz, hiPx).rgb : sample_colB(pB, invFsz, hiPx).rgb;
                 }
             }
         if (!drawn && t >= 0.5)

@@ -63,8 +63,11 @@ enum
     FSR3_P_MV_SKEYS_X4 = 22,
     FSR3_P_MV_SWRITE_X4 = 23,
     FSR3_P_MV_PREP_SNAP_X4 = 24,
+    /* F7a (NGHIEN-CUU-FSR3-OPT.md #1 stage 1): pass 16 with B through the hardware's 2_10_10_10_UNORM view
+     * (fi_resolve.comp -DB_HW10=1), beside FSR4 only - built the first time a block wants it (/data/ps5-fg-fsr3-hw10) */
+    FSR3_P_FI_RESOLVE_B10 = 25,
     FSR3_PASSES_BASE = 18, /* every build's: 0..17 */
-    FSR3_PASSES = 25
+    FSR3_PASSES = 26
 };
 #if FSR3_F4S
 static_assert(FSR3_PASS_COUNT == FSR3_PASSES, "fsr3_spv.h holds every pass (fsr3/gen_fsr3_spv_h.sh)");
@@ -123,6 +126,16 @@ static volatile bool g_fsr3_stilltext = true;
  * fix: the diet store records before its first poll; fsr3_poll_5s logs their state once, then each change */
 static volatile bool g_fsr3_shold = true, g_fsr3_crl = true, g_fsr3_croad = true;
 static bool g_fsr3_5s_said = false;
+/* F7a (NGHIEN-CUU-FSR3-OPT.md), beside FSR4 only - live, read by fsr3_poll_f4s from f4s_poll; each false (today's path)
+ * while its switch is absent:
+ *   g_fsr3_hw10 (/data/ps5-fg-fsr3-hw10, #1 stage 1): with 10-bit buffers the resolves are pass 25 - B read through the
+ *     hardware's 2_10_10_10_UNORM view, the game's frame's raw view re-installed with format word 50 around them only;
+ *   g_fsr3_uimo_fast (/data/ps5-fg-uimo-fast, #2): UI motion's PASS 13 sets a tile whose B mask is A's unmoved STILL at
+ *     once (mvfg.comp hud_mask bit 29; the same states and counters);
+ *   g_fsr3_noof_live (/data/ps5-fg-fsr3-noof, as fsr3_poll's in the other builds): no optical flow - beside the
+ *     measure's own g_fsr3_noof (its FSR3-without-OF window), which it never overrides */
+static volatile bool g_fsr3_hw10 = false, g_fsr3_uimo_fast = false, g_fsr3_noof_live = false;
+static uint64_t g_fsr3_b10_blocks = 0;
 static uint64_t g_fsr3_last_seq = ~0ull;
 static uint64_t g_fsr3_blocks = 0, g_fsr3_gen_blocks = 0, g_fsr3_switches = 0;
 
@@ -532,7 +545,7 @@ static void fsr3_init(VkDevice device, VmaAllocator allocator)
         if (ok4)
             g_fsr3_x4_pipes = n4;
         else
-            for (int p = FSR3_P_FI_OF_CLEAR_X4; p < FSR3_PASSES; p++)
+            for (int p = FSR3_P_FI_OF_CLEAR_X4; p <= FSR3_P_MV_PREP_SNAP_X4; p++)
                 fsr3_pass_drop(device, p);
         flog(L, "fsr3: F5 x4 store - the third generated frame's %u FSR3_X4 pipelines (passes 18..%d) -> %s (%llu ms)\n",
              n4, g_fsr3_snap_ok ? 24 : 23, ok4 ? "ok" : "FAILED (FSR3 stays x3)",
@@ -1305,6 +1318,41 @@ static void fsr3_poll_5s(void)
     }
     g_fsr3_5s_said = true;
 }
+#if FSR3_F4S
+/* F7a: the diet store's own live switches, polled by f4s_poll (fsr3_poll returns at once in this build): two of
+ * fsr3_poll's that never reached this store (NGHIEN-CUU-FSR3-OPT.md 5) and the study's cuts #1 stage 1 and #2. Each
+ * state said once, then each change */
+static void fsr3_poll_f4s(void)
+{
+    static bool said = false;
+    const char *const L = "/data/ps5-framegen-logs/ps5-worker.txt";
+    const bool noof = sw_on("/data/ps5-fg-fsr3-noof");
+    if (noof != g_fsr3_noof_live || !said)
+        flog(L, "live: FSR3 Optical Flow passes %s (/data/ps5-fg-fsr3-noof)\n", noof ? "OFF (FI resolve only)" : "ON");
+    if (noof != g_fsr3_noof_live)
+        g_fsr3_last_seq = ~0ull; /* the OF pyramid was not kept up while it was off: restart the history */
+    g_fsr3_noof_live = noof;
+    const bool stilltext = !sw_on("/data/ps5-fg-fsr3-nostilltext");
+    if (stilltext != g_fsr3_stilltext || !said)
+        flog(L, "live: fsr3 still text held %s\n",
+             stilltext ? "on (subtitles and prompts over warped road are held: TEST 5S still_ui)"
+                       : "OFF (/data/ps5-fg-fsr3-nostilltext)");
+    g_fsr3_stilltext = stilltext;
+    const bool hw10 = sw_on("/data/ps5-fg-fsr3-hw10");
+    if (hw10 != g_fsr3_hw10 || !said)
+        flog(L, "live: FSR3 10-bit resolve %s\n",
+             hw10 ? "reads B through the hardware's 2_10_10_10 view: pass 25 (/data/ps5-fg-fsr3-hw10)"
+                  : "decodes B in software as before: pass 16 (/data/ps5-fg-fsr3-hw10 = the hardware's view)");
+    g_fsr3_hw10 = hw10;
+    const bool uimo_fast = sw_on("/data/ps5-fg-uimo-fast");
+    if (uimo_fast != g_fsr3_uimo_fast || !said)
+        flog(L, "live: FSR3 UI motion early-out %s\n",
+             uimo_fast ? "ON (a tile whose B mask is A's unmoved is STILL at once; /data/ps5-fg-uimo-fast)"
+                       : "off (every tile searched as before; /data/ps5-fg-uimo-fast = on)");
+    g_fsr3_uimo_fast = uimo_fast;
+    said = true;
+}
+#endif
 static void fsr3_poll(void)
 {
     /* F4s: an FSR4 build builds and runs FSR3 from fsr4/fsr4_f4s.inc only (/data/ps5-fg-f4s-ms, dry: its frames are not
@@ -1440,6 +1488,75 @@ static bool fsr3_sw_resolve_ready(void)
     }
     return g_fsr3_pipe[FSR3_P_FI_RESOLVE_SW] != VK_NULL_HANDLE;
 }
+#if FSR3_F4S
+/* F7a (/data/ps5-fg-fsr3-hw10): pass 25 built the first time a 10-bit block wants it - once a session, under the
+ * compiler's own arena as pass 16. Its crash guard as F4s's build: FSR3_B10_BUILDING is there only while it is being
+ * built; a session that finds it (the build before did not finish) never builds it. False: not there - the block
+ * resolves with pass 16, as without the switch */
+#define FSR3_B10_BUILDING "/data/ps5-fg-fsr3-hw10-building"
+static bool fsr3_b10_resolve_ready(void)
+{
+    if (g_fsr3_pipe[FSR3_P_FI_RESOLVE_B10] != VK_NULL_HANDLE)
+        return true;
+    static bool tried = false;
+    if (!tried && g_fsr3_dev != VK_NULL_HANDLE)
+    {
+        tried = true;
+        const char *const L = "/data/ps5-framegen-logs/ps5-worker.txt";
+        struct stat st;
+        if (stat(FSR3_B10_BUILDING, &st) == 0)
+        {
+            flog(L, "fsr3: pass 25 (B through the hardware's 10-bit view) not built: " FSR3_B10_BUILDING " is there (its "
+                    "build did not finish in an earlier session; remove it to try again) - pass 16 as before\n");
+            return false;
+        }
+        if (mkdir(FSR3_B10_BUILDING, 0777) != 0)
+        {
+            flog(L, "fsr3: pass 25 not built: could not make " FSR3_B10_BUILDING " - pass 16 as before\n");
+            return false;
+        }
+        const VkDescriptorType CS = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, SI = VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE,
+                               SB = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, ST = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+        const VkDescriptorType t_fi_resolve[] = {CS, CS, CS, SI, SI, SI, SB, ST, SB}; /* as fsr3_init's: the same sets */
+        flog(L, "fsr3: pass 25 (the 10-bit resolve with B through the hardware's 2_10_10_10 view, %u words) wanted - "
+                "building it now\n",
+             g_fsr3_spv_words[FSR3_P_FI_RESOLVE_B10]);
+        const uint64_t c0 = tsc();
+        lsfg_heap_scope(1);
+        const bool ok = fsr3_pass(g_fsr3_dev, FSR3_P_FI_RESOLVE_B10, t_fi_resolve, 9);
+        lsfg_heap_scope(-1);
+        if (rmdir(FSR3_B10_BUILDING) != 0)
+            (void)unlink(FSR3_B10_BUILDING);
+        flog(L, "fsr3: pass 25 -> %s (%llu ms)\n", ok ? "ok" : "FAILED: pass 16 resolves the 10-bit blocks this session",
+             (unsigned long long)(TSC_NS(c0, tsc()) / 1000000ull));
+    }
+    return g_fsr3_pipe[FSR3_P_FI_RESOLVE_B10] != VK_NULL_HANDLE;
+}
+/* F7a: the game's frame (B: the raw view f4q_diet_begin installs, word 56) with format word 50 - 2_10_10_10_UNORM,
+ * lsfg_hdr.inc's LH_FMT_2101010 - for pass 25's resolves only, then f4q_diet_begin's words again: every other pass of
+ * the block reads B as 8_8_8_8 and unpacks the words itself (of_luma, pass 7, the UI mask check, the copy into P). ps5vk
+ * takes a view's words when a dispatch is recorded: the resolves recorded in between carry 50, the rest 56 */
+static void fsr3_b10_window(bool open)
+{
+    if (!open)
+    {
+        ps5vk_ps5_set_raw_view(g_f4q_gview, g_f4q_gw);
+        return;
+    }
+    uint32_t w[8];
+    lh_words(g_f4q_gsrc, 50u, w);
+    ps5vk_ps5_set_raw_view(g_f4q_gview, w);
+    if (g_fsr3_b10_blocks++ == 0)
+        flog("/data/ps5-framegen-logs/ps5-worker.txt",
+             "fsr3: F7a first pass 25 block: the game's frame at %#llx read with words %08x %08x %08x %08x around the "
+             "resolves (%08x %08x %08x %08x otherwise)\n",
+             (unsigned long long)g_f4q_gsrc, w[0], w[1], w[2], w[3], g_f4q_gw[0], g_f4q_gw[1], g_f4q_gw[2], g_f4q_gw[3]);
+}
+#else
+static void fsr3_b10_window(bool) /* pass 25 is the diet store's only */
+{
+}
+#endif
 static int fsr3_post_res_pass(int res_pass, uint32_t r, uint32_t gens, uint32_t target, uint32_t *flags)
 {
     if (!g_fsr3_post_pre || !g_fsr3_hw_hdr || fsr3_post_hw_views(r, gens, target))
@@ -1548,7 +1665,7 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
         g_fg_cut_blocks += cut;
 
         const bool active = !first && !stale && !cut;
-        const bool run_of = !g_fsr3_noof;
+        const bool run_of = !g_fsr3_noof && !g_fsr3_noof_live; /* F7a: the live switch beside FSR4 (fsr3_poll_f4s) */
 #if FSR3_F4S
         /* generated frame g at (g + 1) / (gens + 1): 1/2; 1/3, 2/3 as always; F5d: 1/4, 2/4, 3/4 (f5_pick.h f5_gen_t,
          * host-tested: x2 and x3 get the exact floats they had) */
@@ -1667,7 +1784,13 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
             return false;
         }
 
-        const int res_pass = sw_hdr ? FSR3_P_FI_RESOLVE_SW : FSR3_P_FI_RESOLVE_HW;
+        int res_pass = sw_hdr ? FSR3_P_FI_RESOLVE_SW : FSR3_P_FI_RESOLVE_HW;
+#if FSR3_F4S
+        /* F7a (/data/ps5-fg-fsr3-hw10): pass 25 in place of pass 16 - only with 10-bit buffers (pass 16's blocks: SDR
+         * keeps pass 15), and only once it is built (else pass 16, as without the switch) */
+        if (res_pass == FSR3_P_FI_RESOLVE_SW && g_fsr3_hw10 && fsr3_b10_resolve_ready())
+            res_pass = FSR3_P_FI_RESOLVE_B10;
+#endif
         /* F6e (upstream 02a1aaf): pass 16 built now if this is the first block that needs it; failed: no FSR3 frames in
          * the SW HDR mode this session */
         if (res_pass == FSR3_P_FI_RESOLVE_SW && !fsr3_sw_resolve_ready())
@@ -1698,6 +1821,8 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
             pc.w = FSR3_OW;
             pc.h = FSR3_OH;
             const int rp = fsr3_post_res_pass(res_pass, r, gens, target, &pc.flags);
+            if (rp == FSR3_P_FI_RESOLVE_B10)
+                fsr3_b10_window(true); /* F7a: B through format word 50 for these dispatches only */
             for (uint32_t g = 0; g < gens; g++)
             {
                 pc.t = tg[g]; /* t0, t1 (F5d: and t2) */
@@ -1705,6 +1830,8 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
                 fsr3_dispatch_ex(cmd, rp, fsr3_fi_set((uint32_t)r, (uint32_t)curr_slot, g, target & 1u), pc,
                                  (FSR3_OW + 7u) / 8u, (FSR3_OH + 7u) / 8u, 1u, g + 1u == gens);
             }
+            if (rp == FSR3_P_FI_RESOLVE_B10)
+                fsr3_b10_window(false);
             g_fsr3_gen_blocks++;
             return true;
         }
@@ -1868,6 +1995,7 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
                 }
             }
         }
+        f4s_mark(cmd, F4S_MARK_D, false); /* F7a: the step stamp after groups 6..13 (pyramid up + OF) */
 
         /* UI motion (mvfg.comp PASS 12 on frame seq's vectors, dm[curr_slot]): with the exact masks on, UI that moves
          * with the world (prompts, markers over their objects) is moved, not held - fi_resolve bit 14 */
@@ -1878,9 +2006,12 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
             fg_push upc = fpc;
             if (x4)
                 upc.t = tg[2];
+            if (g_fsr3_uimo_fast)
+                upc.hud_mask |= 1u << 29; /* F7a: PASS 13's early-out (mvfg.comp UIMO_FAST; /data/ps5-fg-uimo-fast) */
             mvfg_uimo_tiles(cmd, 13, g_fsr3_set_uimo[curr_slot], upc); /* #163's 12 */
             pc.flags |= 16384u;
         }
+        f4s_mark(cmd, F4S_MARK_E, false); /* F7a: the step stamp after UI motion (D's place when it did not run) */
 
         /* Group 14: Parallel 4K FSR 3.1 Resolve (g = 0 and g = 1 run back-to-back sharing hot L1/L2 caches!) */
         if (uim)
@@ -1889,6 +2020,9 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
         pc.h = FSR3_OH;
         const int rp = fsr3_post_res_pass(res_pass, r, gens, target, &pc.flags);
         f4s_mark(cmd, F4S_MARK_RES, true); /* F4s: the timestamp in front of the 4K resolve (an active block) */
+        /* F7a: after the UI mask check (pass 7 reads B as 8_8_8_8 through the same view), before the first resolve */
+        if (rp == FSR3_P_FI_RESOLVE_B10)
+            fsr3_b10_window(true);
         for (uint32_t g = 0; g < gens; g++)
         {
             pc.t = tg[g]; /* t0, t1 (F5d: and t2 - output [0][2]) */
@@ -1900,6 +2034,8 @@ static bool fsr3_record(VkCommandBuffer cmd, uint64_t seq, uint32_t gens, uint32
             if (g == 0u)
                 f4s_mark(cmd, F4S_MARK_B, false);
         }
+        if (rp == FSR3_P_FI_RESOLVE_B10)
+            fsr3_b10_window(false); /* the UI mask pass and the copy into P read B as 8_8_8_8 again */
         if (gens > 1u)
             f4s_mark(cmd, F4S_MARK_C, false);
         if (uim)
