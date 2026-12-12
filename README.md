@@ -261,7 +261,7 @@ graphics work; other queues are not counted. No value until a second of frames h
 **Install:**
 
 1. Download the latest **[release](https://github.com/Swordpdf/ps5-mvfg/releases/latest)**. Its notes say which file
-   to send. For FSR4-SOLIZ / FSR 4.1.2 with x3 / x4 frame generation, take `ps5-fg-f7.elf` (F7) from
+   to send. For FSR4-SOLIZ / FSR 4.1.2 with x3 / x4 frame generation, take `ps5-fg-f7b.elf` (F7b) from
    **[this fork's releases](https://github.com/windystrife/ps5-mvfg-fsr4/releases)** instead.
 2. Close the game, then send the `.elf` to port 9021. It stays in the background and catches every launch until the
    console restarts.

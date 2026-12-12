@@ -28,7 +28,7 @@ static const char *const FG_CLEANUP_NAMES[] = {
     "ps5-fg-noshadowedge", "ps5-fg-noshadowhold", "ps5-fg-nostillmean", "ps5-fg-motion-nofillfix", "ps5-fg-notemporal",
     "ps5-fg-nominimapring", "ps5-fg-holdalways", "ps5-fg-drivelog", /* F6e: upstream's MOTION resolve A/B, as its cleanup */
     "ps5-fg-fsr3-noshadowhold", "ps5-fg-fsr3-nocarrelight", "ps5-fg-fsr3-nocarroad", /* F6e: #145's FSR3 parts' A/B */
-    "ps5-fg-fsr3-hw10", "ps5-fg-uimo-fast", /* F7a: FSR3's 10-bit resolve through the hardware's view, UI motion's early-out */
+    "ps5-fg-fsr3-hw10", "ps5-fg-uimo-fast", "ps5-fg-uimo-full", /* F7a/F7b: FSR3 10-bit view; UI motion early-out, its full search */
     "ps5-fg-uidesc.txt",  /* a hand-written UI layer, which overrides the automatic search */
     /* captures and dumps */
     "ps5-fg-capture", "ps5-fg-replay", "ps5-fg-dcbdump", "ps5-fg-dcbdump-deep", "ps5-fg-dcbdump-noheap", "ps5-fg-thunt.txt",

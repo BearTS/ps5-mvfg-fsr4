@@ -130,8 +130,9 @@ static bool g_fsr3_5s_said = false;
  * while its switch is absent:
  *   g_fsr3_hw10 (/data/ps5-fg-fsr3-hw10, #1 stage 1): with 10-bit buffers the resolves are pass 25 - B read through the
  *     hardware's 2_10_10_10_UNORM view, the game's frame's raw view re-installed with format word 50 around them only;
- *   g_fsr3_uimo_fast (/data/ps5-fg-uimo-fast, #2): UI motion's PASS 13 sets a tile whose B mask is A's unmoved STILL at
- *     once (mvfg.comp hud_mask bit 29; the same states and counters);
+ *   g_fsr3_uimo_fast (#2, ON by default since F7b, measured 0.43 -> 0.09 ms a block; /data/ps5-fg-uimo-full = off): UI
+ *     motion's PASS 13 sets a tile whose B mask is A's unmoved STILL at once (mvfg.comp hud_mask bit 29; the same states
+ *     and counters);
  *   g_fsr3_noof_live (/data/ps5-fg-fsr3-noof, as fsr3_poll's in the other builds): no optical flow - beside the
  *     measure's own g_fsr3_noof (its FSR3-without-OF window), which it never overrides */
 static volatile bool g_fsr3_hw10 = false, g_fsr3_uimo_fast = false, g_fsr3_noof_live = false;
@@ -1344,11 +1345,11 @@ static void fsr3_poll_f4s(void)
              hw10 ? "reads B through the hardware's 2_10_10_10 view: pass 25 (/data/ps5-fg-fsr3-hw10)"
                   : "decodes B in software as before: pass 16 (/data/ps5-fg-fsr3-hw10 = the hardware's view)");
     g_fsr3_hw10 = hw10;
-    const bool uimo_fast = sw_on("/data/ps5-fg-uimo-fast");
+    const bool uimo_fast = !sw_on("/data/ps5-fg-uimo-full"); /* F7b: on by default */
     if (uimo_fast != g_fsr3_uimo_fast || !said)
         flog(L, "live: FSR3 UI motion early-out %s\n",
-             uimo_fast ? "ON (a tile whose B mask is A's unmoved is STILL at once; /data/ps5-fg-uimo-fast)"
-                       : "off (every tile searched as before; /data/ps5-fg-uimo-fast = on)");
+             uimo_fast ? "ON (a tile whose B mask is A's unmoved is STILL at once; /data/ps5-fg-uimo-full = off)"
+                       : "off (every tile searched as before F7b; /data/ps5-fg-uimo-full)");
     g_fsr3_uimo_fast = uimo_fast;
     said = true;
 }

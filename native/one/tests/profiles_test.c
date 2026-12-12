@@ -195,7 +195,7 @@ int main(void) {
                                        "ps5-fg-nostillmean",  "ps5-fg-motion-nofillfix", "ps5-fg-notemporal",
                                        "ps5-fg-nominimapring", "ps5-fg-holdalways",   "ps5-fg-drivelog",
                                        "ps5-fg-fsr3-noshadowhold", "ps5-fg-fsr3-nocarrelight", "ps5-fg-fsr3-nocarroad",
-                                       "ps5-fg-fsr3-hw10",    "ps5-fg-uimo-fast"};
+                                       "ps5-fg-fsr3-hw10",    "ps5-fg-uimo-fast",     "ps5-fg-uimo-full"};
     static const char *const STAY[] = {"ps5-fg-testpad",      "ps5-fg-nopssr",        "ps5-fg-keep-pssr",
                                        "ps5-fg-fsr3-fillfix", "ps5-fg-hdr",           "ps5-fg-sdr",
                                        "ps5-fg-profile-balanced", "ps5-fg-profile-default", "ps5-fg-profile-s",
