@@ -39,7 +39,7 @@
   <h1>User guide</h1>
   <div class="sub">FSR4-SOLIZ upscaling and frame generation for GTA VI on PS5 and PS5 Pro</div>
   <img src="../readme/fsr4/in-game-shot.jpg" alt="GTA VI on a base PS5 with the in-game menu open">
-  <div class="meta">Build F7 (release <code>fsr4-f7-20261212</code>) · 12 December 2026 ·
+  <div class="meta">Build F7b (release <code>fsr4-f7b-20261213</code>) · 13 December 2026 ·
     numbers measured on a base PS5, firmware 10.40, GTA VI 01.002.001</div>
 </section>
 
@@ -55,7 +55,7 @@
 
 <h2>2. Install and update</h2>
 <ol>
-  <li>Download <code>ps5-fg-f7.elf</code> from this fork's releases
+  <li>Download <code>ps5-fg-f7b.elf</code> from this fork's releases
     (<code>github.com/windystrife/ps5-mvfg-fsr4/releases</code>).</li>
   <li>Close the game. Send the <code>.elf</code> to port 9021, or add it as one entry in your payload manager. It stays in the
     background and catches every launch until the console restarts.</li>
@@ -100,7 +100,7 @@
   <tr><td>Upscaling › Upscaler</td><td><code>FSR4-SOLIZ</code></td><td>The small network over GAME TAA: sharper leaves, wires and
     signs than the game's TAA, about <b>2.3 ms</b> of GPU a frame (measured).</td></tr>
   <tr><td>Upscaling › Render / Output</td><td><code>1080P</code> → <code>1440P</code></td><td>The pair FSR4-SOLIZ was trained for on a
-    base PS5.</td></tr>
+    base PS5. Frame generation needs a render of 1080p or less: Render <code>1440P</code> (Native AA) shows real frames only.</td></tr>
   <tr><td>Main › Sharpness</td><td><code>OFF</code></td><td>FSR4 is already sharp; comparisons were made with it off.</td></tr>
   <tr><td>Tuning › Fan</td><td>e.g. <code>65 °C</code></td><td>FSR4 plus frame generation keeps the GPU busy; a lower
     threshold keeps it cooler (louder). Use one fan control only.</td></tr>
@@ -125,6 +125,26 @@
   so they grow in busier scenes (X3 measured 5.6 ms at a quieter spot). X2 keeps the most real frames; X4 fills the
   120 Hz screen evenly (30 real × 4). FSR4 at the same spot: FSR4-SOLIZ 2.3 ms, FSR 4.1.2 4.2 ms a frame.</p>
 
+<div style="break-inside: avoid">
+<h3>FSR4-SOLIZ networks in F7b (13 Dec 2026)</h3>
+<p>F7b trained FSR4-SOLIZ again on GTA VI frames, per resolution pair, and keeps the new network only where it beats F7's
+  (error against FSR 4.1.2 on GTA VI frames kept out of training).</p>
+<table>
+  <tr><th style="width:26%">Render → Output</th><th style="width:20%">Network</th><th>Against F7's</th><th style="width:22%">Frame generation</th></tr>
+  <tr><td>1080p → 1440p (Quality)</td><td>F7's, unchanged</td><td>the new one was 4 % further</td><td>x2 / x3 / x4</td></tr>
+  <tr><td>720p → 1440p (Performance)</td><td>F7's, unchanged</td><td>a tie</td><td>x2 / x3 / x4</td></tr>
+  <tr><td>1440p → 1440p (Native AA)</td><td><b>new</b></td><td>about <b>21 % closer</b> to FSR 4.1.2</td><td>none (real frames only)</td></tr>
+  <tr><td>1080p → 4K</td><td><b>new</b></td><td>about <b>7 % closer</b></td><td>x2 only</td></tr>
+  <tr><td>1188p / 1116p → 4K (launch renders)</td><td><b>new</b> (the 1080p → 4K one)</td><td>-</td><td>none</td></tr>
+  <tr><td>720p → 4K</td><td><b>new</b></td><td>about <b>29 % closer</b>: no speckles on hair, hand edges, car paint</td><td>x2 only</td></tr>
+  <tr><td>1440p → 4K</td><td>F7's, unchanged</td><td>the new one was 6-20 % further</td><td>none</td></tr>
+</table>
+<div class="note"><b>FSR3 is lighter in F7b.</b> Its UI motion step skips the screen tiles whose UI did not move:
+  <b>0.43 → 0.09 ms</b> each real frame at x3, the same result. On by default; <code>/data/ps5-fg-uimo-full</code> (Settings,
+  diagnostics row <i>uimo-full</i>, live) brings the full search back. An FSR3 block at x3 now: the two resolves ~4.4 ms,
+  the start 0.47 ms, the copy 0.19 ms, pyramid 0.10 ms, UI motion 0.09 ms.</div>
+</div>
+
 <h2>5. Frame generation</h2>
 <h3>Frame gen and Multiplier</h3>
 <ul>
@@ -132,6 +152,8 @@
   <li><b>UNLOCK FG 120HZ</b> picks the count by the game's own rate: x2 above 50 fps, x3 below 46.1, x4 below 33.3 (with X4).
     The frame limiter follows (60 / 40 / 30 real fps).</li>
   <li><b>Output 4K is x2 only.</b> X3 and X4 hold Output at 1440P for the session.</li>
+  <li><b>Render above 1080p shows real frames only</b> (Native AA at 1440p, 1440p → 4K, the 1116p / 1188p launch renders):
+    frame generation needs a render of 1080p or less. The worker log says <i>render size … is outside 256x144..1920x1080</i>.</li>
 </ul>
 <figure>
   <img src="../readme/fsr4/in-game-x3.jpg" alt="A frame FSR3 generated at x3 beside FSR4-SOLIZ, with the stats bar" style="width:96%">
@@ -177,6 +199,8 @@
   <tr><th style="width:36%">Symptom</th><th>Do this</th></tr>
   <tr><td>No banner, no logs after launch</td><td>Start ShadowMount+ first so the game can reach <code>/data</code>; check that the payload
     was sent before the game started.</td></tr>
+  <tr><td>No frame generation at Render 1440P</td><td>Expected: frame generation needs a render of 1080p or less. Pick Render
+    <code>1080P</code> (or 720P) and restart the game if the row says next launch.</td></tr>
   <tr><td>A row says it applies next launch</td><td>Close the game completely and start it again.</td></tr>
   <tr><td>Game starts without frame generation</td><td>Another patch took the launch hook's room; the loader log names the entries to switch off
     in PS Patch System.</td></tr>

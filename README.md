@@ -51,6 +51,33 @@ while it runs). Everything else ps5-mvfg has stays, and was fitted to run with i
 <p align="center"><sub>F7 on a base PS5: FSR4-SOLIZ 1080p → 1440p with FSR3 x3 frame generation, 33.3 real fps + 66.6 generated
 = 99.9 on screen. A generated frame, grabbed remotely with the payload's stats bar as shown.</sub></p>
 
+### New in F7b (13 December 2026)
+
+**FSR4-SOLIZ LITE picks its network by resolution pair.** F7b trained FSR4-SOLIZ again on GTA VI frames, per pair, and
+keeps the new network only where it beats F7's: error against FSR 4.1.2 on GTA VI frames kept out of training (lower is
+closer). Frame generation runs only from a render of 1080p or less.
+
+| Render → Output | Network in F7b | Against F7's network | Frame generation |
+|---|---|---|---|
+| 1080p → 1440p (Quality) | F7's, unchanged | the new one was 4 % further from FSR 4.1.2 | x2 / x3 / x4 |
+| 720p → 1440p (Performance) | F7's, unchanged | a tie | x2 / x3 / x4 |
+| 1440p → 1440p (Native AA) | **new** | about **21 % closer** to FSR 4.1.2 | none (render above 1080p: real frames only) |
+| 1080p → 4K | **new** | about **7 % closer** | x2 only |
+| 1188p / 1116p → 4K (launch renders) | **new**, the 1080p → 4K one | - | none (render above 1080p) |
+| 720p → 4K | **new** | about **29 % closer**: no more speckles on hair, hand edges and car paint | x2 only |
+| 1440p → 4K | F7's, unchanged | the new one was 6-20 % further | none (render above 1080p) |
+
+Checked on a base PS5 with F7b (13 December 2026): x3 at 1080p → 1440p (32.6 real + 66.2 generated = 98.8 fps),
+Native AA at 1440p (33.3 fps, no frame generation), 1080p → 4K (37.2 fps) and 720p → 4K (41.0 fps), the 4K ones
+with frame generation off.
+
+**FSR3 frame generation is lighter.** Its UI motion step skips the screen tiles whose UI did not move: **0.43 → 0.09 ms**
+each real frame at x3 on a base PS5, the same result (its counters match the full search's). It is on by default;
+`/data/ps5-fg-uimo-full` (Settings, diagnostics row *uimo-full*, live) brings the full search back. The FSR4 log's
+FSR3 steps line has two more GPU timestamps (pyramid, UI motion). Where an FSR3 block's time goes now, at x3:
+the two resolves (one a generated frame) ~4.4 ms, the start (sharpening, motion vectors, optical flow, HUD) 0.47 ms,
+the copy 0.19 ms, pyramid 0.10 ms, UI motion 0.09 ms.
+
 <p align="center"><img src="docs/readme/fsr4/fsr4-vs-taa.jpg" alt="GTA VI on a base PS5, same still frame of a house among trees: the game's own TAA 1080p to 1440p on the left, FSR4-SOLIZ LITE 1080p to 1440p on the right, Sharpness off on both" width="100%"></p>
 
 | Upscaler (Upscaling > Upscaler) | What it is | Cost on the GPU (base PS5) |
