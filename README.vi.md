@@ -108,6 +108,8 @@ là hình ảnh của chính game ở Output 1440P: game render 1440p với TAA 
 bên dưới đều là một khung hình với camera đứng yên, chụp trên PS5 thường bằng *Capture comparison* của F7c, Sharpness OFF (không
 RCAS) ở tất cả các ảnh.
 
+**[Mở trang so sánh đầy đủ](https://windystrife.github.io/ps5-mvfg-fsr4-compare/)**: mọi khung hình của bộ ảnh này ở bản gốc (lossless, 4K), khung A|B kéo được, phóng 1:1 và 2:1 ở mười chỗ, kèm fps và thời gian GPU của từng nguồn.
+
 <p align="center"><img src="docs/readme/fsr4/vs-shipped-4k.jpg" alt="Bốn ô 400 x 225 cắt ở tỉ lệ 1:1 từ cùng một khung hình 4K: một bảng quảng cáo, một biển báo đường, logo trên xe tải và một khuôn mặt. Các cột: game nguyên bản (1440p gốc, 28.5 fps), GAME TAA 1080p lên 4K (39.7 fps), FSR4-SOLIZ LITE 1080p lên 4K (38.2 fps), FSR 4.1.2 1080p lên 4K (32.8 fps)" width="900"></p>
 
 | Upscaler | Render → 4K | fps | Thời gian GPU của upscaler | Độ nét cạnh so với nguyên bản |
