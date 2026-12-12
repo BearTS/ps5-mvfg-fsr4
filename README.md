@@ -71,6 +71,34 @@ network is F7b's.
 
 Checked on a base PS5 with F7c: FSR4 FULL 720p → 4K while walking, 36.5 fps, palm leaves, wires and edges whole.
 
+**FSR4-SOLIZ LITE picks its network by resolution pair** (first out in F7b, the same day). FSR4-SOLIZ was trained
+again on GTA VI frames, per pair, and F7c keeps the new network only where it beats F7's: error against FSR 4.1.2 on GTA VI frames kept out of training (lower is
+closer). Frame generation runs only from a render of 1080p or less.
+
+| Render → Output | Network in F7c | Against F7's network | Frame generation |
+|---|---|---|---|
+| 1080p → 1440p (Quality) | F7's, unchanged | the new one was 4 % further from FSR 4.1.2 | x2 / x3 / x4 |
+| 720p → 1440p (Performance) | F7's, unchanged | a tie | x2 / x3 / x4 |
+| 1440p → 1440p (Native AA) | **new** | about **21 % closer** to FSR 4.1.2 | none (render above 1080p: real frames only) |
+| 1080p → 4K | **new** | about **7 % closer** | x2 only |
+| 1188p / 1116p → 4K (launch renders) | **new**, the 1080p → 4K one | - | none (render above 1080p) |
+| 720p → 4K | **new** | about **29 % closer**: no more speckles on hair, hand edges and car paint | x2 only |
+| 1440p → 4K | F7's, unchanged | the new one was 6-20 % further | none (render above 1080p) |
+
+Checked on a base PS5 (F7b, the same networks): x3 at 1080p → 1440p (32.6 real + 66.2 generated = 98.8 fps),
+Native AA at 1440p (33.3 fps, no frame generation), 1080p → 4K (37.2 fps) and 720p → 4K (41.0 fps), the 4K ones
+with frame generation off.
+
+**FSR3 frame generation is lighter** (first out in F7b). Its UI motion step skips the screen tiles whose UI did not move: **0.43 → 0.09 ms**
+each real frame at x3 on a base PS5, the same result (its counters match the full search's). It is on by default;
+`/data/ps5-fg-uimo-full` (Settings, diagnostics row *uimo-full*, live) brings the full search back. The FSR4 log's
+FSR3 steps line has two more GPU timestamps (pyramid, UI motion). Where an FSR3 block's time goes now, at x3:
+the two resolves (one a generated frame) ~4.4 ms, the start (sharpening, motion vectors, optical flow, HUD) 0.47 ms,
+the copy 0.19 ms, pyramid 0.10 ms, UI motion 0.09 ms.
+
+**The fan, from the payload's own menu** (in the ELF since F7): **Tuning → Fan** sets the temperature the fan spins up
+at, `AUTO` (the console's 77 °C) or 70 to 50 °C. At a 1440p or 4K output the GPU works flat out; 65 °C is a good start.
+
 ### 4K output compared with the game as shipped (13 December 2026)
 
 **At a 4K output, FSR4-SOLIZ LITE from 1080p is sharper than the game as shipped, at about 10 fps more.** "As shipped"
@@ -100,33 +128,6 @@ RCAS) on all of them.
 - Edge detail is the mean |Laplacian| of the luma over the frame; the "places" are ten 480×270 windows on signs, cars, an
   RV, a face and paving. It also rises with stair-steps and sharpening, so look at the pictures before trusting a
   number: here the pictures agree.
-
-### New in F7b (13 December 2026)
-
-**FSR4-SOLIZ LITE picks its network by resolution pair.** F7b trained FSR4-SOLIZ again on GTA VI frames, per pair, and
-keeps the new network only where it beats F7's: error against FSR 4.1.2 on GTA VI frames kept out of training (lower is
-closer). Frame generation runs only from a render of 1080p or less.
-
-| Render → Output | Network in F7b | Against F7's network | Frame generation |
-|---|---|---|---|
-| 1080p → 1440p (Quality) | F7's, unchanged | the new one was 4 % further from FSR 4.1.2 | x2 / x3 / x4 |
-| 720p → 1440p (Performance) | F7's, unchanged | a tie | x2 / x3 / x4 |
-| 1440p → 1440p (Native AA) | **new** | about **21 % closer** to FSR 4.1.2 | none (render above 1080p: real frames only) |
-| 1080p → 4K | **new** | about **7 % closer** | x2 only |
-| 1188p / 1116p → 4K (launch renders) | **new**, the 1080p → 4K one | - | none (render above 1080p) |
-| 720p → 4K | **new** | about **29 % closer**: no more speckles on hair, hand edges and car paint | x2 only |
-| 1440p → 4K | F7's, unchanged | the new one was 6-20 % further | none (render above 1080p) |
-
-Checked on a base PS5 with F7b (13 December 2026): x3 at 1080p → 1440p (32.6 real + 66.2 generated = 98.8 fps),
-Native AA at 1440p (33.3 fps, no frame generation), 1080p → 4K (37.2 fps) and 720p → 4K (41.0 fps), the 4K ones
-with frame generation off.
-
-**FSR3 frame generation is lighter.** Its UI motion step skips the screen tiles whose UI did not move: **0.43 → 0.09 ms**
-each real frame at x3 on a base PS5, the same result (its counters match the full search's). It is on by default;
-`/data/ps5-fg-uimo-full` (Settings, diagnostics row *uimo-full*, live) brings the full search back. The FSR4 log's
-FSR3 steps line has two more GPU timestamps (pyramid, UI motion). Where an FSR3 block's time goes now, at x3:
-the two resolves (one a generated frame) ~4.4 ms, the start (sharpening, motion vectors, optical flow, HUD) 0.47 ms,
-the copy 0.19 ms, pyramid 0.10 ms, UI motion 0.09 ms.
 
 <p align="center"><img src="docs/readme/fsr4/split-4k-shipped-soliz.jpg" alt="GTA VI on a base PS5, the same still frame of a street corner at a 4K output, split down the middle: the game as shipped (native 1440p, scaled to 4K by the game, 28.5 fps) on the left, FSR4-SOLIZ LITE 1080p to 4K (4.41 ms, 38.2 fps) on the right, Sharpness off on both" width="100%"></p>
 
