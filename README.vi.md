@@ -300,8 +300,8 @@ Mọi thay đổi đều được lưu ngay và giữ cho lần mở game sau.
 
 | Trang | Các dòng |
 |---|---|
-| **Main** | Preset (`AUTO` / `QUALITY` / `PERFORMANCE` / preset của bạn), Mode (`40 LOCK 120HZ`, `UNLOCK 120HZ` - `UNLOCK FG 120HZ` khi frame generation đang chạy -, `30 LOCK`, `UNLOCK 60HZ`, `OFF (30)`), Frame gen, Multiplier (`DYNAMIC (BETA)` / `X2` / `X3` / `X4`), Generator (`MOTION` / `LSFG` / `FSR3`), Sharpness, Color & contrast |
-| **Tuning** | HUD, UI masks, Scene changes, Character guard, LSFG flow scale, LSFG in HDR, Anti-Lag, Fan, Save as preset (các dòng riêng của mỗi generator chỉ hiện khi generator đó đang được chọn) |
+| **Main** | Preset (`AUTO` / `QUALITY` / `PERFORMANCE` / preset của bạn), Mode (`40 LOCK 120HZ`, `UNLOCK 120HZ` - `UNLOCK FG 120HZ` khi frame generation đang chạy -, `30 LOCK`, `UNLOCK 60HZ`, `OFF (30)`), Frame gen, Multiplier (`DYNAMIC (BETA)` / `X2` / `X3` / `X4`), Generator (`MOTION` / `FSR3`), Sharpness, Color & contrast |
+| **Tuning** | HUD, UI masks, Scene changes, Character guard, Anti-Lag, Fan, Save as preset (các dòng riêng của mỗi generator chỉ hiện khi generator đó đang được chọn) |
 | **Upscaling** | Upscaler (`OFF` / `GAME TAA` / `FSR4-SOLIZ` / `FSR4`), Output (1440p / 4K), Render resolution, Texture detail, Keep after restart, Graphics menu, Game graphics, Game TAA under FSR4, Capture comparison, Capture frame gen set |
 | **Game patches** (bản vá game) | Launch resolution, Launch upscale, Overlay, Motion blur, Skip intro logos, Dynamic weather, Story Mode Weather Fix, Field of view, Auto-launch, Your XML patches |
 
@@ -372,7 +372,7 @@ payload ghi vào đều được đối chiếu với byte gốc của game trư
   ```
   name=Night drive
   mode=40-120          # 40-120 | 60-120 | 30-60 | unlocked | off
-  generator=fsr3       # motion | lsfg | fsr3
+  generator=fsr3       # motion | fsr3
   sharpness=med        # off | low | med | high
   color=cinema         # off | subtle | vivid | cinema
   ```
@@ -439,7 +439,7 @@ LLVM của nó, các header Vulkan, và file `Lossless.dll` của riêng bạn, 
 **Cách hoạt động chi tiết**, những gì gắn với game và firmware, và mọi công tắc nằm sau menu:
 **[docs/technical.md](docs/technical.md)**. FSR3: [docs/fsr3.md](docs/fsr3.md).
 
-Không kèm theo: `Lossless.dll` (mỗi người chơi cần bản của riêng mình), các bản build, ảnh chụp khung hình.
+Không kèm theo: `Lossless.dll` (bản build cần bản của riêng bạn), các bản build, ảnh chụp khung hình.
 
 ## Người đóng góp
 

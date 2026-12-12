@@ -47,8 +47,6 @@
 <ul>
   <li>PS5 hoặc PS5 Pro đã jailbreak, có ELF loader ở cổng 9021 (đang chạy kstuff), hoặc một payload manager.</li>
   <li>GTA VI phiên bản <b>01.002.001</b>.</li>
-  <li>Chỉ khi dùng generator LSFG: file <code>Lossless.dll</code> của chính bạn, lấy từ Lossless Scaling 3.2.2.0, đặt trong
-    <code>/data/ps5-lsfg/</code>. Đây là ứng dụng trả phí nên không bao giờ được kèm theo. MOTION, FSR3 và FSR4 không cần file này.</li>
   <li>Nếu sau khi mở game không thấy log nào trong <code>/data/ps5-framegen-logs/</code>, game không truy cập được <code>/data</code> trên
     máy của bạn: hãy chạy ShadowMount+ trước.</li>
 </ul>
@@ -81,7 +79,7 @@
   <tr><th style="width:17%">Trang</th><th>Các hàng</th></tr>
   <tr><td><b>Main</b> (trang chính)</td><td>Preset · Mode · Frame gen · Multiplier · Generator · Sharpness · Color &amp; contrast ·
     liên kết tới Tuning, Upscaling và Game patches</td></tr>
-  <tr><td><b>Tuning</b> (tinh chỉnh)</td><td>HUD · UI masks · Scene changes · Character guard · LSFG flow scale · LSFG in HDR · Anti-Lag · Fan ·
+  <tr><td><b>Tuning</b> (tinh chỉnh)</td><td>HUD · UI masks · Scene changes · Character guard · Anti-Lag · Fan ·
     Save as preset (hàng riêng của một generator chỉ hiện khi đang chọn nó)</td></tr>
   <tr><td><b>Upscaling</b> (nâng độ phân giải)</td><td>Upscaler · Output · Render resolution · Texture detail · Keep after restart · Graphics menu ·
     Game graphics · Game TAA under FSR4 · Capture comparison · Capture frame gen set</td></tr>
@@ -168,7 +166,6 @@
 <table>
   <tr><th style="width:17%">Generator</th><th>Là gì</th></tr>
   <tr><td><code>MOTION</code></td><td>Có sẵn, dùng motion vector của game; sinh một khung.</td></tr>
-  <tr><td><code>LSFG</code></td><td>Frame generation của Lossless Scaling; cần <code>Lossless.dll</code> của chính bạn.</td></tr>
   <tr><td><code>FSR3</code></td><td>Optical flow và nội suy của AMD FSR 3.1 (MIT); sinh các khung thêm cho X3 / X4.</td></tr>
 </table>
 

@@ -300,8 +300,8 @@ Every change is saved at once and kept for the next launch.
 
 | Page | Rows |
 |---|---|
-| **Main** | Preset (`AUTO` / `QUALITY` / `PERFORMANCE` / yours), Mode (`40 LOCK 120HZ`, `UNLOCK 120HZ` - `UNLOCK FG 120HZ` while frame generation runs -, `30 LOCK`, `UNLOCK 60HZ`, `OFF (30)`), Frame gen, Multiplier (`DYNAMIC (BETA)` / `X2` / `X3` / `X4`), Generator (`MOTION` / `LSFG` / `FSR3`), Sharpness, Color & contrast |
-| **Tuning** | HUD, UI masks, Scene changes, Character guard, LSFG flow scale, LSFG in HDR, Anti-Lag, Fan, Save as preset (a generator's own rows show only while it is picked) |
+| **Main** | Preset (`AUTO` / `QUALITY` / `PERFORMANCE` / yours), Mode (`40 LOCK 120HZ`, `UNLOCK 120HZ` - `UNLOCK FG 120HZ` while frame generation runs -, `30 LOCK`, `UNLOCK 60HZ`, `OFF (30)`), Frame gen, Multiplier (`DYNAMIC (BETA)` / `X2` / `X3` / `X4`), Generator (`MOTION` / `FSR3`), Sharpness, Color & contrast |
+| **Tuning** | HUD, UI masks, Scene changes, Character guard, Anti-Lag, Fan, Save as preset (a generator's own rows show only while it is picked) |
 | **Upscaling** | Upscaler (`OFF` / `GAME TAA` / `FSR4-SOLIZ` / `FSR4`), Output (1440p / 4K), Render resolution, Texture detail, Keep after restart, Graphics menu, Game graphics, Game TAA under FSR4, Capture comparison, Capture frame gen set |
 | **Game patches** | Launch resolution, Launch upscale, Overlay, Motion blur, Skip intro logos, Dynamic weather, Story Mode Weather Fix, Field of view, Auto-launch, Your XML patches |
 
@@ -372,7 +372,7 @@ the payload writes is checked against the game's own bytes first and skipped if 
   ```
   name=Night drive
   mode=40-120          # 40-120 | 60-120 | 30-60 | unlocked | off
-  generator=fsr3       # motion | lsfg | fsr3
+  generator=fsr3       # motion | fsr3
   sharpness=med        # off | low | med | high
   color=cinema         # off | subtle | vivid | cinema
   ```
@@ -439,7 +439,7 @@ toolchain, the Vulkan headers, and your own `Lossless.dll`, which the build read
 **How it works in detail**, what is tied to the game and the firmware, and every switch behind the menu:
 **[docs/technical.md](docs/technical.md)**. FSR3: [docs/fsr3.md](docs/fsr3.md).
 
-Not included: `Lossless.dll` (each player needs their own copy), builds, frame captures.
+Not included: `Lossless.dll` (the build needs your own copy), builds, frame captures.
 
 ## Contributors
 
