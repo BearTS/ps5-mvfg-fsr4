@@ -257,8 +257,8 @@ Bản thân FSR4 ở cùng chỗ đó, 1080p → 1440p: **FSR4-SOLIZ LITE 2.3 ms
 | `ps5-fg-f5-nodyn` / `ps5-fg-x2` | áp dụng ngay: x2 trong UNLOCK FG 120HZ, không đổi hệ số động (`ps5-fg-x2` còn đặt một khung hình tạo thêm ở 120 Hz khi bắt đầu phiên chơi) |
 | `ps5-fg-f5-copyfirst-off` | áp dụng ngay: đưa cách present của layout x4 (copy trước các ảnh của một block vào các display buffer còn trống, rồi mới flip) về lại kiểu copy và flip từng ảnh một; `ps5-fg-f5-copyfirst` bật nó cho x3. Nếu thread copy không copy gì trong 2 s, copy first tự tắt trong phiên đó (`F5d: copy first OFF for this session` trong `ps5-worker.txt`) |
 
-**Tình trạng:** x3 đã chạy trên PS5 thường (tháng 12 năm 2026). **x4 là tính năng mới trong bản build này và chưa chạy trên máy thật**; các
-số liệu của nó ở trên là ước tính. Các dòng capture không chụp được block x4 (chúng chỉ chứa được tối đa bốn ảnh). Log worker
+**Tình trạng:** x3 và x4 đều đã chạy trên PS5 thường: bảng ở trên đo bằng F7 ngày 12 tháng 12 năm 2026 (từ đó tới nay F7b chỉ làm
+bước UI motion của FSR3 nhẹ hơn). Các dòng capture không chụp được block x4 (chúng chỉ chứa được tối đa bốn ảnh). Log worker
 (`ps5-worker.txt`) có một dòng cho mỗi lần đổi hệ số động, ví dụ `F5c: dynamic: x3 -> x4 (...)`, và
 `F5h: dynamic: x4 -> x2 at 30 (...)` cho trường hợp lùi xuống dưới x4.
 

@@ -257,8 +257,8 @@ FSR4 itself at the same spot, 1080p → 1440p: **FSR4-SOLIZ LITE 2.3 ms**, **FSR
 | `ps5-fg-f5-nodyn` / `ps5-fg-x2` | live: x2 in UNLOCK FG 120HZ, no dynamic count (`ps5-fg-x2` also sets one generated frame at 120 Hz when the session starts) |
 | `ps5-fg-f5-copyfirst-off` | live: the x4 layout's present (a block's images copied into free display buffers first, flipped after) back to one image copied and flipped at a time; `ps5-fg-f5-copyfirst` turns it on for x3. If the copier thread does not copy for 2 s, copy first turns itself off for the session (`F5d: copy first OFF for this session` in `ps5-worker.txt`) |
 
-**Status:** x3 has run on a base PS5 (December 2026). **x4 is new in this build and has not run on a console yet**; its
-numbers above are estimates. The capture rows do not take x4 blocks (four images is all they hold). The worker log
+**Status:** x3 and x4 have both run on a base PS5: the table above was measured with F7 on 12 December 2026 (since then F7b only made
+FSR3's UI motion step lighter). The capture rows do not take x4 blocks (four images is all they hold). The worker log
 (`ps5-worker.txt`) has a line for each dynamic change, e.g. `F5c: dynamic: x3 -> x4 (...)`, and
 `F5h: dynamic: x4 -> x2 at 30 (...)` for the fallback below x4.
 
