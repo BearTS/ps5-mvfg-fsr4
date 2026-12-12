@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> · <a href="README.vi.md">Tiếng Việt</a> · <a href="docs/guide/user-guide.pdf">PDF guide</a></p>
+
 <p align="center">
   <img src="docs/readme/fsr4/banner.png" alt="ps5-mvfg-fsr4: FSR4 and frame generation for GTA VI on a base PS5, 1080p to 1440p, 33 to 100 fps with x3; FSR4-SOLIZ LITE, FSR 4.1.2, FSR3 x2 / x3 / x4. The in-game menu of the FSR4 build: Mode 40 to 120, Frame gen ON X3, Multiplier X3, Generator FSR3" width="100%">
 </p>
