@@ -25,8 +25,8 @@ minimap and the payload's stats bar as shown.</sub></p>
 
 **ps5-mvfg** adds frame generation to a PS5 game on a jailbroken PS5 or PS5 Pro: **40 → 120 fps** on a 120 Hz screen,
 **30 → 60** on a 60 Hz one. Its own generator, **MOTION**, builds the in-between frames from the game's own motion
-vectors and depth, the same inputs FSR 3 and DLSS frame generation use. AMD's **FSR 3.1** frame interpolation and
-**Lossless Scaling's LSFG** are one menu row away.
+vectors and depth, the same inputs FSR 3 and DLSS frame generation use. AMD's **FSR 3.1** frame interpolation is one
+menu row away.
 
 Everything is set from an in-game menu, nothing needs a PC after the first send, and the whole project is open source
 under the GPL-3.0.
@@ -35,7 +35,7 @@ under the GPL-3.0.
 
 | Feature | What you get |
 |---|---|
-| ⚡ **Three generators, switched live** | **MOTION** (the game's motion vectors and depth), **FSR3** (AMD FidelityFX FSR 3.1 optical flow + frame interpolation) and **LSFG** (Lossless Scaling, with your own `Lossless.dll`). |
+| ⚡ **Two generators, switched live** | **MOTION** (the game's motion vectors and depth) and **FSR3** (AMD FidelityFX FSR 3.1 optical flow + frame interpolation). |
 | ✦ **A clean picture where it counts** | The HUD and menus come from the real frame through exact masks of the game's own UI layer. The character guard keeps the player free of ghosting, and menus, pauses and camera cuts show real frames. |
 | ☰ **An in-game menu** | **L1 + R1 + touchpad.** Presets, modes, sharpening and colour, upscaling and game patches, all while you play. |
 | ▦ **Upscaling under your control** | On a Pro: PSSR at 35 % or the game's own TAA. Output 1440p or 4K, render 1440p / 1080p / 720p changed live, and texture detail that follows the render. |
@@ -261,7 +261,6 @@ numbers above are estimates. The capture rows do not take x4 blocks (four images
 **Coming next:**
 
 - **A fixed 30 → 120 mode** for ON X4 (30 real + 3 generated), beside the dynamic count in UNLOCK FG 120HZ.
-- **Lossless Scaling (LSFG) beside FSR4.**
 
 ### Recommended: OnionHEN Mod
 
@@ -276,7 +275,7 @@ the repository's latest release, or add its payload manager source:
 
 ## How it works
 
-<p align="center"><img src="docs/readme/fsr4/how-it-works-fsr4.png" alt="How this fork works: the game renders 1080p at 40 frames a second; FSR4-SOLIZ LITE (or the full FSR 4.1.2) upscales each frame to 1440p or 4K in place of the game's TAA, then the game adds its post-processing, HUD and menus; FSR3 frame generation (x2, x3 or x4, or MOTION or LSFG) builds frames in between from the motion vectors, depth and optical flow, keeping the HUD from the real frame; the TV shows 120 frames a second" width="100%"></p>
+<p align="center"><img src="docs/readme/fsr4/how-it-works-fsr4.png" alt="How this fork works: the game renders 1080p at 40 frames a second; FSR4-SOLIZ LITE (or the full FSR 4.1.2) upscales each frame to 1440p or 4K in place of the game's TAA, then the game adds its post-processing, HUD and menus; FSR3 frame generation (x2, x3 or x4, or MOTION) builds frames in between from the motion vectors, depth and optical flow, keeping the HUD from the real frame; the TV shows 120 frames a second" width="100%"></p>
 
 The payload hooks two places in the game: the call that hands each frame to the display, and the upscaler call that
 already receives the frame's **motion vectors and depth**. In this fork **FSR4 runs at that upscaler call, in place of
@@ -288,8 +287,7 @@ a frame, frame generation runs as part of the game's own GPU work and paces the 
 **MOTION** moves both real frames along the game's motion vectors to the in-between moment and uses depth to decide
 what is in front. Background that a moving object uncovers comes from the one real frame that shows it. The HUD,
 menus and the player's own outline are kept from the real frame, so text stays sharp and nothing trails behind the
-player. **FSR3** does the same job with AMD's optical flow, and **LSFG** with Lossless Scaling's, which needs no motion
-vectors at all.
+player. **FSR3** does the same job with AMD's optical flow.
 
 ## The in-game menu
 
@@ -334,8 +332,6 @@ graphics work; other queues are not counted. No value until a second of frames h
 
 - a jailbroken PS5 or PS5 Pro with an ELF loader on port 9021 (kstuff running);
 - the game at version 01.002.001;
-- your own `Lossless.dll` from Lossless Scaling 3.2.2.0 in `/data/ps5-lsfg/` (Lossless Scaling is a paid app, so it
-  is not included: every player needs their own copy);
 - if no logs show up in `/data/ps5-framegen-logs/` after a launch, the game cannot reach `/data` on your setup: start
   ShadowMount+ first.
 
