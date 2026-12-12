@@ -70,6 +70,36 @@ network is F7b's.
 
 Checked on a base PS5 with F7c: FSR4 FULL 720p → 4K while walking, 36.5 fps, palm leaves, wires and edges whole.
 
+### 4K output compared with the game as shipped (13 December 2026)
+
+**At a 4K output, FSR4-SOLIZ LITE from 1080p is sharper than the game as shipped, at about 10 fps more.** "As shipped"
+is the game's own picture at Output 1440P: it renders 1440p with its TAA and scales that to 4K itself. Every picture
+below is one frame with the camera still, captured on a base PS5 with F7c's *Capture comparison*, Sharpness OFF (no
+RCAS) on all of them.
+
+<p align="center"><img src="docs/readme/fsr4/vs-shipped-4k.jpg" alt="Four 400 by 225 windows at 1:1 of the same 4K frame: a billboard, a road sign, a truck logo and a face. Columns: the game as shipped (native 1440p, 28.5 fps), GAME TAA 1080p to 4K (39.7 fps), FSR4-SOLIZ LITE 1080p to 4K (38.2 fps), FSR 4.1.2 1080p to 4K (32.8 fps)" width="900"></p>
+
+| Upscaler | Render → 4K | fps | Upscaler GPU time | Edge detail vs as shipped |
+|---|---|---|---|---|
+| The game as shipped (Output 1440P) | 1440p, scaled to 4K by the game | 28.5 | - | ×1.00 |
+| GAME TAA | 1440p | 25.3 | part of the game's frame | ×1.22 |
+| FSR4-SOLIZ LITE | 1440p | 31.1 | 4.61 ms | ×1.49 |
+| FSR 4.1.2 | 1440p | 27.4 | 8.79 ms | ×1.59 |
+| GAME TAA | 1080p | 39.7 | part of the game's frame | ×0.85 |
+| **FSR4-SOLIZ LITE** | **1080p** | **38.2** | 4.41 ms | **×1.15**, sharper at 10 of 10 places (×1.05 to ×1.42) |
+| FSR 4.1.2 | 1080p | 32.8 | 8.59 ms | ×1.40 |
+| GAME TAA | 720p | 39.9 | part of the game's frame | ×0.56 |
+| FSR4-SOLIZ LITE | 720p | 40.0 | 4.43 ms | ×0.74 |
+| FSR 4.1.2 (Ultra Performance model, F7c) | 720p | 38.0 | 8.59 ms | ×1.14 |
+
+- From 1440p, FSR4-SOLIZ LITE is also faster than the game's own TAA at the same render (31.1 against 25.3 fps): at a
+  4K output it takes the place of a TAA pass that costs the game more than the network does.
+- The 1080p and 720p rows sit near 40 fps because the console ran the 120 Hz output with a 40 fps lock. Frame generation
+  adds on top of that (x2 at a 4K output, from a render of 1080p or less).
+- Edge detail is the mean |Laplacian| of the luma over the frame; the "places" are ten 480×270 windows on signs, cars, an
+  RV, a face and paving. It also rises with stair-steps and sharpening, so look at the pictures before trusting a
+  number: here the pictures agree.
+
 ### New in F7b (13 December 2026)
 
 **FSR4-SOLIZ LITE picks its network by resolution pair.** F7b trained FSR4-SOLIZ again on GTA VI frames, per pair, and
